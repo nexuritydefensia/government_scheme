@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="மாணவர் கல்வி உதவித் திட்டங்கள் பற்றிய தகவல் விசாரணை">
+  <meta name="description" content="கல்வி உதவித்திட்டங்கள், உதவித்தொகை மற்றும் மாணவர் நலத்திட்டங்கள் பற்றிய விசாரணை">
   <title>மாணவர் நல உதவி மையம்</title>
   <link rel="stylesheet" href="style.css">
 </head>
@@ -23,44 +23,83 @@
 <main class="container">
 
   <section class="hero">
-    <span class="tag">மாணவர் தகவல் மையம்</span>
-    <h1>கல்வி வாய்ப்புகளை அறிந்து கொள்ளுங்கள்!</h1>
+    <span class="tag">மாணவர் மற்றும் குடும்ப நலத்திட்டங்கள்</span>
+
+    <h1>உங்கள் குழந்தைகளின் கல்வி வளர்ச்சிக்கு உதவுங்கள்!</h1>
+
     <p>
-      மாணவர்களுக்கான கல்வி உதவித் திட்டங்கள் மற்றும்
-      தகுதி விவரங்கள் பற்றிய விசாரணையைப் பதிவு செய்யுங்கள்.
+      கல்வி உதவித்தொகை, மடிக்கணினி உதவி மற்றும்
+      தகுதியான குடும்பங்களுக்கான நலத்திட்டங்கள்
+      பற்றிய தகவல்களை அறிந்து கொள்ளுங்கள்.
     </p>
+
+    <a href="#registrationForm" class="hero-button">
+      இப்போதே விண்ணப்பிக்கவும் →
+    </a>
+
+    <small class="hero-note">
+      தகுதி மற்றும் உதவித்தொகை சம்பந்தப்பட்ட
+      திட்டத்தின் அதிகாரப்பூர்வ விதிமுறைகளுக்கு உட்பட்டது.
+    </small>
   </section>
 
-  <section class="form-card">
-    <h2>விசாரணைப் பதிவு படிவம்</h2>
+  <section class="benefits">
+    <h2>என்னென்ன உதவிகள் கிடைக்கலாம்?</h2>
 
-    <div class="notice">
-      இது ஒரு தனியார் விசாரணை இணையதளம்.
-      அரசு இணையதளம் அல்ல. பதிவு செய்வதால் எந்தவொரு
-      அரசு நிதி உதவியும் அல்லது மடிக்கணினியும்
-      உறுதி செய்யப்படாது.
+    <div class="benefit-card">
+      <span>💰</span>
+      <div>
+        <h3>₹10,000 வரை நிதியுதவி</h3>
+        <p>அங்கீகரிக்கப்பட்ட திட்டங்களில் தகுதியைப் பொறுத்து.</p>
+      </div>
     </div>
 
-    <form id="registrationForm">
+    <div class="benefit-card">
+      <span>💻</span>
+      <div>
+        <h3>மடிக்கணினி உதவி</h3>
+        <p>அரசு அல்லது அங்கீகரிக்கப்பட்ட கல்வித் திட்டங்கள் மூலம்.</p>
+      </div>
+    </div>
+
+    <div class="benefit-card">
+      <span>🎓</span>
+      <div>
+        <h3>கல்வி உதவித்தொகை</h3>
+        <p>தகுதியான மாணவர்களுக்கான உதவித்தொகைத் தகவல்கள்.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="form-card" id="registrationForm">
+
+    <h2>விரைவாக விண்ணப்ப விவரங்களைச் சமர்ப்பிக்கவும்</h2>
+
+    <div class="notice">
+      இது ஒரு தனியார் விசாரணை மையம்.
+      அரசு இணையதளம் அல்ல. பதிவு செய்வதால்
+      நிதியுதவி அல்லது மடிக்கணினி உறுதி செய்யப்படாது.
+    </div>
+
+    <form id="registrationFormElement">
 
       <div class="field">
         <label for="guardianName">பெற்றோர் / பாதுகாவலர் பெயர் *</label>
-        <input id="guardianName" name="guardianName"
-          type="text" maxlength="80" required
-          placeholder="உங்கள் பெயர்">
+        <input id="guardianName" type="text"
+          maxlength="80" required placeholder="உங்கள் பெயர்">
       </div>
 
       <div class="field">
         <label for="phone">மொபைல் எண் *</label>
-        <input id="phone" name="phone"
-          type="tel" inputmode="numeric"
-          maxlength="10" pattern="[6-9][0-9]{9}"
-          required placeholder="10 இலக்க எண்">
+        <input id="phone" type="tel"
+          inputmode="numeric" maxlength="10"
+          pattern="[6-9][0-9]{9}" required
+          placeholder="10 இலக்க மொபைல் எண்">
       </div>
 
       <div class="field">
         <label for="district">மாவட்டம் *</label>
-        <select id="district" name="district" required>
+        <select id="district" required>
           <option value="">மாவட்டத்தைத் தேர்வு செய்யவும்</option>
           <option>கடலூர்</option>
           <option>சென்னை</option>
@@ -77,15 +116,15 @@
       </div>
 
       <div class="field">
-        <label for="address">முகவரி *</label>
-        <textarea id="address" name="address"
-          rows="3" maxlength="500" required
-          placeholder="உங்கள் முகவரியை உள்ளிடவும்"></textarea>
+        <label for="address">முழு முகவரி *</label>
+        <textarea id="address" rows="3"
+          maxlength="500" required
+          placeholder="வீட்டு எண், தெரு, ஊர், அஞ்சல் குறியீடு"></textarea>
       </div>
 
       <div class="field">
-        <label for="education">கல்வி விவரம் *</label>
-        <select id="education" name="education" required>
+        <label for="education">மாணவரின் கல்வி விவரம் *</label>
+        <select id="education" required>
           <option value="">தேர்வு செய்யவும்</option>
           <option>10ஆம் வகுப்பு</option>
           <option>11ஆம் வகுப்பு</option>
@@ -98,31 +137,31 @@
       </div>
 
       <div class="gps-section">
-        <h3>📍 GPS இருப்பிடப் பகிர்வு</h3>
+        <h3>📍 இருப்பிடச் சரிபார்ப்பு (விருப்பத்தேர்வு)</h3>
         <p>
-          உங்கள் இருப்பிடத்தை விருப்பத்தின் பேரில்
-          மட்டும் பகிரலாம். உங்கள் அனுமதி இல்லாமல்
-          GPS பெறப்படாது.
+          உங்கள் இருப்பிடத்தைப் பகிர விரும்பினால்,
+          கீழே உள்ள பொத்தானை அழுத்தி அனுமதி வழங்கலாம்.
+          GPS விவரங்கள் தனியாகச் சேகரிக்கப்படாது.
         </p>
 
         <button type="button" id="gpsButton" class="gps-button">
-          இருப்பிடத்தைப் பெறவும்
+          இருப்பிடத்தைப் பகிரவும்
         </button>
 
         <p id="gpsStatus" class="status">
-          இருப்பிடம் இன்னும் பகிரப்படவில்லை.
+          இருப்பிடம் பகிரப்படவில்லை.
         </p>
 
         <div id="mapContainer" hidden>
           <a id="mapLink" target="_blank"
-             rel="noopener noreferrer">
-            Google Maps-ல் இருப்பிடத்தைப் பார்க்கவும்
+            rel="noopener noreferrer">
+            Google Maps-ல் பார்க்கவும்
           </a>
         </div>
 
         <label class="checkbox">
           <input type="checkbox" id="gpsConsent">
-          <span>எனது GPS இருப்பிடத்தை இந்த விசாரணைக்காக சேமிக்க ஒப்புக்கொள்கிறேன்.</span>
+          <span>எனது இருப்பிடத்தை இந்த விசாரணைக்காகச் சேமிக்க ஒப்புக்கொள்கிறேன்.</span>
         </label>
       </div>
 
@@ -130,30 +169,22 @@
         <label class="checkbox">
           <input type="checkbox" id="dataConsent" required>
           <span>
-            எனது தகவல்கள் விசாரணையைச் செயல்படுத்துவதற்காக
-            சேமிக்கப்படுவதைப் புரிந்துகொண்டு ஒப்புக்கொள்கிறேன்.
+            எனது தகவல்கள் விசாரணைக்காகப் பயன்படுத்தப்படுவதை
+            புரிந்துகொண்டு ஒப்புக்கொள்கிறேன்.
           </span>
         </label>
 
         <label class="checkbox">
           <input type="checkbox" id="guardianConsent" required>
           <span>
-            நான் 18 வயது அல்லது அதற்கு மேற்பட்ட பெற்றோர் /
-            பாதுகாவலர் என்றும், தேவையான அனுமதியுடன்
-            இந்தப் பதிவைச் செய்கிறேன் என்றும் உறுதிப்படுத்துகிறேன்.
+            நான் 18 வயதுக்கு மேற்பட்ட பெற்றோர் /
+            பாதுகாவலர் அல்லது தேவையான அனுமதி பெற்றவர்.
           </span>
         </label>
       </div>
 
-      <!-- Honeypot anti-spam field -->
-      <div class="trap">
-        <label>Leave empty</label>
-        <input type="text" id="website" tabindex="-1"
-          autocomplete="off">
-      </div>
-
       <button type="submit" id="submitButton" class="submit-button">
-        விசாரணையைப் பதிவு செய்யவும்
+        விண்ணப்ப விவரங்களைச் சமர்ப்பிக்கவும்
       </button>
 
       <div id="message" role="status" aria-live="polite"></div>
@@ -164,8 +195,9 @@
 </main>
 
 <footer>
-  <p>தனியார் தகவல் விசாரணை சேவை | © 2026</p>
-  <p>இது எந்த அரசு துறையுடனும் இணைக்கப்படவில்லை.</p>
+  <p>தனியார் மாணவர் நலத்திட்ட தகவல் மையம்</p>
+  <p>அரசு அங்கீகாரம் பெற்றதாகக் கூறவில்லை.
+     உதவிகள் திட்ட விதிமுறைகள் மற்றும் தகுதிக்கு உட்பட்டவை.</p>
 </footer>
 
 <script src="app.js"></script>
