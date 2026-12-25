@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="மாணவர் கல்வி உதவித் திட்டங்கள் பற்றிய தகவல் விசாரணை">
+  <title>மாணவர் நல உதவி மையம்</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="header">
+  <div class="brand">
+    <span class="logo">🎓</span>
+    <div>
+      <h2>மாணவர் நல உதவி மையம்</h2>
+      <small>Student Benefit Enquiry Centre</small>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section class="hero">
+    <span class="tag">மாணவர் தகவல் மையம்</span>
+    <h1>கல்வி வாய்ப்புகளை அறிந்து கொள்ளுங்கள்!</h1>
+    <p>
+      மாணவர்களுக்கான கல்வி உதவித் திட்டங்கள் மற்றும்
+      தகுதி விவரங்கள் பற்றிய விசாரணையைப் பதிவு செய்யுங்கள்.
+    </p>
+  </section>
+
+  <section class="form-card">
+    <h2>விசாரணைப் பதிவு படிவம்</h2>
+
+    <div class="notice">
+      இது ஒரு தனியார் விசாரணை இணையதளம்.
+      அரசு இணையதளம் அல்ல. பதிவு செய்வதால் எந்தவொரு
+      அரசு நிதி உதவியும் அல்லது மடிக்கணினியும்
+      உறுதி செய்யப்படாது.
+    </div>
+
+    <form id="registrationForm">
+
+      <div class="field">
+        <label for="guardianName">பெற்றோர் / பாதுகாவலர் பெயர் *</label>
+        <input id="guardianName" name="guardianName"
+          type="text" maxlength="80" required
+          placeholder="உங்கள் பெயர்">
+      </div>
+
+      <div class="field">
+        <label for="phone">மொபைல் எண் *</label>
+        <input id="phone" name="phone"
+          type="tel" inputmode="numeric"
+          maxlength="10" pattern="[6-9][0-9]{9}"
+          required placeholder="10 இலக்க எண்">
+      </div>
+
+      <div class="field">
+        <label for="district">மாவட்டம் *</label>
+        <select id="district" name="district" required>
+          <option value="">மாவட்டத்தைத் தேர்வு செய்யவும்</option>
+          <option>கடலூர்</option>
+          <option>சென்னை</option>
+          <option>விழுப்புரம்</option>
+          <option>கள்ளக்குறிச்சி</option>
+          <option>சேலம்</option>
+          <option>திருச்சி</option>
+          <option>மதுரை</option>
+          <option>கோயம்புத்தூர்</option>
+          <option>வேலூர்</option>
+          <option>திருவள்ளூர்</option>
+          <option>மற்ற மாவட்டம்</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="address">முகவரி *</label>
+        <textarea id="address" name="address"
+          rows="3" maxlength="500" required
+          placeholder="உங்கள் முகவரியை உள்ளிடவும்"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="education">கல்வி விவரம் *</label>
+        <select id="education" name="education" required>
+          <option value="">தேர்வு செய்யவும்</option>
+          <option>10ஆம் வகுப்பு</option>
+          <option>11ஆம் வகுப்பு</option>
+          <option>12ஆம் வகுப்பு</option>
+          <option>கல்லூரி முதலாம் ஆண்டு</option>
+          <option>கல்லூரி இரண்டாம் ஆண்டு</option>
+          <option>கல்லூரி மூன்றாம் ஆண்டு</option>
+          <option>மற்றவை</option>
+        </select>
+      </div>
+
+      <div class="gps-section">
+        <h3>📍 GPS இருப்பிடப் பகிர்வு</h3>
+        <p>
+          உங்கள் இருப்பிடத்தை விருப்பத்தின் பேரில்
+          மட்டும் பகிரலாம். உங்கள் அனுமதி இல்லாமல்
+          GPS பெறப்படாது.
+        </p>
+
+        <button type="button" id="gpsButton" class="gps-button">
+          இருப்பிடத்தைப் பெறவும்
+        </button>
+
+        <p id="gpsStatus" class="status">
+          இருப்பிடம் இன்னும் பகிரப்படவில்லை.
+        </p>
+
+        <div id="mapContainer" hidden>
+          <a id="mapLink" target="_blank"
+             rel="noopener noreferrer">
+            Google Maps-ல் இருப்பிடத்தைப் பார்க்கவும்
+          </a>
+        </div>
+
+        <label class="checkbox">
+          <input type="checkbox" id="gpsConsent">
+          <span>எனது GPS இருப்பிடத்தை இந்த விசாரணைக்காக சேமிக்க ஒப்புக்கொள்கிறேன்.</span>
+        </label>
+      </div>
+
+      <div class="consent-section">
+        <label class="checkbox">
+          <input type="checkbox" id="dataConsent" required>
+          <span>
+            எனது தகவல்கள் விசாரணையைச் செயல்படுத்துவதற்காக
+            சேமிக்கப்படுவதைப் புரிந்துகொண்டு ஒப்புக்கொள்கிறேன்.
+          </span>
+        </label>
+
+        <label class="checkbox">
+          <input type="checkbox" id="guardianConsent" required>
+          <span>
+            நான் 18 வயது அல்லது அதற்கு மேற்பட்ட பெற்றோர் /
+            பாதுகாவலர் என்றும், தேவையான அனுமதியுடன்
+            இந்தப் பதிவைச் செய்கிறேன் என்றும் உறுதிப்படுத்துகிறேன்.
+          </span>
+        </label>
+      </div>
+
+      <!-- Honeypot anti-spam field -->
+      <div class="trap">
+        <label>Leave empty</label>
+        <input type="text" id="website" tabindex="-1"
+          autocomplete="off">
+      </div>
+
+      <button type="submit" id="submitButton" class="submit-button">
+        விசாரணையைப் பதிவு செய்யவும்
+      </button>
+
+      <div id="message" role="status" aria-live="polite"></div>
+
+    </form>
+  </section>
+
+</main>
+
+<footer>
+  <p>தனியார் தகவல் விசாரணை சேவை | © 2026</p>
+  <p>இது எந்த அரசு துறையுடனும் இணைக்கப்படவில்லை.</p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
