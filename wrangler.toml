@@ -1,0 +1,12 @@
+
+name = "student-benefit-api"
+main = "worker.js"
+compatibility_date = "2026-12-25"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "student-benefit-db"
+database_id = "YOUR_DATABASE_ID"
+
+[vars]
+ALLOWED_ORIGIN = "https://YOUR-WEBSITE.pages.dev"
