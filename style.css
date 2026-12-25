@@ -1,0 +1,214 @@
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Noto Sans Tamil", Arial, sans-serif;
+  background: #f3f6fb;
+  color: #202b3c;
+  line-height: 1.7;
+}
+
+.header {
+  background: #123b72;
+  color: white;
+  padding: 18px 6%;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.logo {
+  font-size: 36px;
+}
+
+.brand h2 {
+  font-size: 20px;
+}
+
+.brand small {
+  color: #d4e3f7;
+}
+
+.container {
+  max-width: 750px;
+  margin: 35px auto;
+  padding: 0 16px;
+}
+
+.hero {
+  background: linear-gradient(135deg, #123b72, #2876bd);
+  color: white;
+  padding: 35px 25px;
+  border-radius: 16px;
+  margin-bottom: 25px;
+}
+
+.tag {
+  background: #ffffff24;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+}
+
+.hero h1 {
+  font-size: 27px;
+  margin: 18px 0 10px;
+}
+
+.form-card {
+  background: white;
+  padding: 28px;
+  border-radius: 16px;
+  box-shadow: 0 5px 25px #172b4d12;
+}
+
+.form-card h2 {
+  margin-bottom: 18px;
+}
+
+.notice {
+  background: #fff7e6;
+  border-left: 4px solid #e5a42a;
+  padding: 13px;
+  font-size: 13px;
+  margin-bottom: 25px;
+}
+
+.field {
+  margin-bottom: 19px;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #d7dfeb;
+  border-radius: 9px;
+  font: inherit;
+  font-size: 15px;
+  background: white;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #2876bd;
+  box-shadow: 0 0 0 3px #2876bd18;
+}
+
+.gps-section {
+  background: #f1f7ff;
+  padding: 20px;
+  border-radius: 12px;
+  margin: 25px 0;
+}
+
+.gps-section h3 {
+  margin-bottom: 8px;
+}
+
+.gps-section p {
+  font-size: 13px;
+  color: #596579;
+}
+
+.gps-button {
+  background: #1877c9;
+  color: white;
+  border: 0;
+  padding: 12px 20px;
+  border-radius: 8px;
+  margin: 15px 0;
+  cursor: pointer;
+}
+
+.status {
+  margin: 8px 0;
+}
+
+#mapContainer {
+  margin: 10px 0;
+}
+
+#mapLink {
+  color: #1269bd;
+  font-weight: bold;
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 15px 0;
+  font-size: 13px;
+}
+
+.checkbox input {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.consent-section {
+  margin: 20px 0;
+}
+
+.submit-button {
+  width: 100%;
+  padding: 15px;
+  border: 0;
+  border-radius: 9px;
+  background: #123b72;
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submit-button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#message {
+  margin-top: 15px;
+  font-size: 14px;
+}
+
+.trap {
+  position: absolute;
+  left: -10000px;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #758195;
+  font-size: 12px;
+}
+
+@media(max-width: 600px) {
+  .container {
+    margin: 18px auto;
+  }
+
+  .form-card {
+    padding: 19px;
+  }
+
+  .hero h1 {
+    font-size: 22px;
+  }
+}
