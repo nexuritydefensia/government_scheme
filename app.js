@@ -7,7 +7,7 @@ const gpsButton = document.getElementById("gpsButton");
 const gpsStatus = document.getElementById("gpsStatus");
 const mapContainer = document.getElementById("mapContainer");
 const mapLink = document.getElementById("mapLink");
-const form = document.getElementById("registrationForm");
+const form = document.getElementById("registrationFormElement");
 const message = document.getElementById("message");
 const submitButton = document.getElementById("submitButton");
 
