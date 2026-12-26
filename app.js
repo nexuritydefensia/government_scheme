@@ -1,247 +1,403 @@
-"use strict";
+
+// ==========================================
+// Welfare Information Enquiry Center
+// Frontend registration + mandatory GPS
+// ==========================================
 
 const API_URL =
-  "https://government-scheme-worker.nexuritydefensia.workers.dev/api/register";
+    "https://government-scheme-worker.nexuritydefensia.workers.dev/api/register";
 
-const form = document.getElementById("registrationFormElement");
-const submitButton = document.getElementById("submitButton");
-const message = document.getElementById("message");
+const form = document.getElementById("registrationForm");
 
-const gpsConsent = document.getElementById("gpsConsent");
+const gpsButton = document.getElementById("gpsButton");
 const gpsStatus = document.getElementById("gpsStatus");
 const mapContainer = document.getElementById("mapContainer");
 const mapLink = document.getElementById("mapLink");
 
-let gpsLocation = null;
+const submitButton = document.getElementById("submitButton");
+const message = document.getElementById("message");
 
-// =====================================
-// REQUEST GPS
-// =====================================
+let verifiedLocation = null;
 
-function requestGPS() {
+// ------------------------------------------
+// Helper: read an input by its ID
+// ------------------------------------------
 
-  return new Promise((resolve) => {
-
-    if (!navigator.geolocation) {
-      resolve(null);
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-
-      (position) => {
-
-        resolve({
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-          accuracy: position.coords.accuracy
-        });
-
-      },
-
-      (error) => {
-
-        console.log("GPS unavailable:", error.message);
-
-        // Continue without GPS.
-        resolve(null);
-
-      },
-
-      {
-        enableHighAccuracy: true,
-        timeout: 60000,
-        maximumAge: 0
-      }
-
-    );
-
-  });
-
+function getValue(id) {
+    const element = document.getElementById(id);
+    return element ? element.value.trim() : "";
 }
 
-// =====================================
-// FORM SUBMISSION
-// =====================================
+function isChecked(id) {
+    const element = document.getElementById(id);
+    return element ? element.checked : false;
+}
 
-form.addEventListener("submit", async (event) => {
+// ------------------------------------------
+// Show messages
+// ------------------------------------------
 
-  event.preventDefault();
+function showMessage(text, type = "error") {
+    if (!message) return;
 
-  message.textContent = "";
-  message.style.color = "red";
+    message.textContent = text;
+    message.style.display = "block";
+    message.style.color = type === "success" ? "green" : "red";
+}
 
-  if (!form.reportValidity()) {
-    return;
-  }
+function clearMessage() {
+    if (!message) return;
 
-  // ===================================
-  // GET FORM DATA
-  // ===================================
+    message.textContent = "";
+    message.style.display = "none";
+}
 
-  const schemeName =
-    document.getElementById("schemeName").value;
+// ------------------------------------------
+// GPS status
+// ------------------------------------------
 
-  const guardianName =
-    document.getElementById("guardianName").value.trim();
-
-  const phone =
-    document.getElementById("phone").value.trim();
-
-  const ageGroup =
-    document.getElementById("ageGroup").value;
-
-  const gender =
-    document.getElementById("gender").value;
-
-  const district =
-    document.getElementById("district").value;
-
-  const address =
-    document.getElementById("address").value.trim();
-
-  const education =
-    document.getElementById("education").value;
-
-  const dataConsent =
-    document.getElementById("dataConsent").checked;
-
-  const guardianConsent =
-    document.getElementById("guardianConsent").checked;
-
-  // ===================================
-  // VALIDATION
-  // ===================================
-
-  if (!schemeName) {
-    message.textContent = "திட்டத்தைத் தேர்வு செய்யவும்.";
-    return;
-  }
-
-  if (phone && !/^[6-9][0-9]{9}$/.test(phone)) {
-    message.textContent =
-      "சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.";
-    return;
-  }
-
-  if (!dataConsent || !guardianConsent) {
-    message.textContent =
-      "தேவையான ஒப்புதல்களை வழங்கவும்.";
-    return;
-  }
-
-  // ===================================
-  // SUBMIT BUTTON
-  // ===================================
-
-  submitButton.disabled = true;
-
-  // ===================================
-  // GPS OPTIONAL
-  // ===================================
-
-  gpsLocation = null;
-
-  if (gpsConsent && gpsConsent.checked) {
-
-    submitButton.textContent =
-      "இருப்பிடத்தைப் பெறுகிறோம்...";
-
-    gpsLocation = await requestGPS();
-
-  }
-
-  // ===================================
-  // PAYLOAD
-  // ===================================
-
-  const payload = {
-
-    schemeName,
-    guardianName,
-    phone,
-    ageGroup,
-    gender,
-    district,
-    address,
-    education,
-
-    dataConsent: true,
-    guardianConsent: true,
-
-    gpsConsent: gpsLocation !== null,
-    location: gpsLocation
-
-  };
-
-  // ===================================
-  // SEND TO WORKER
-  // ===================================
-
-  submitButton.textContent =
-    "விவரங்கள் சேமிக்கப்படுகின்றன...";
-
-  try {
-
-    const response = await fetch(API_URL, {
-
-      method: "POST",
-
-      headers: {
-        "Content-Type": "application/json"
-      },
-
-      body: JSON.stringify(payload)
-
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-
-      throw new Error(
-        result.error || "பதிவு செய்ய முடியவில்லை."
-      );
-
-    }
-
-    // =================================
-    // SUCCESS
-    // =================================
-
-    message.style.color = "green";
-
-    message.textContent =
-      `விவரங்கள் வெற்றிகரமாகச் சேமிக்கப்பட்டன. பதிவு எண்: ${result.registrationId}`;
-
-    form.reset();
-
-    gpsLocation = null;
-
+function updateGPSStatus(text, success = false) {
     if (gpsStatus) {
-      gpsStatus.textContent = "";
+        gpsStatus.textContent = text;
+        gpsStatus.style.color = success ? "green" : "red";
+    }
+}
+
+// ------------------------------------------
+// GPS failure popup
+// ------------------------------------------
+
+function showGPSPopup(errorMessage) {
+    alert(
+        "GPS LOCATION REQUIRED\n\n" +
+        errorMessage +
+        "\n\nPlease follow these steps:\n" +
+        "1. Turn ON Location/GPS on your device.\n" +
+        "2. Allow location permission for your browser.\n" +
+        "3. Return to this website.\n" +
+        "4. Try registration again.\n\n" +
+        "Registration cannot continue without your location."
+    );
+}
+
+// ------------------------------------------
+// Request current location
+// ------------------------------------------
+
+function requestGPS() {
+    return new Promise((resolve, reject) => {
+
+        if (!window.isSecureContext) {
+            reject(
+                new Error(
+                    "Please open this website using its secure HTTPS address."
+                )
+            );
+            return;
+        }
+
+        if (!navigator.geolocation) {
+            reject(
+                new Error(
+                    "Your browser does not support location services. Please use an updated browser."
+                )
+            );
+            return;
+        }
+
+        navigator.geolocation.getCurrentPosition(
+
+            (position) => {
+
+                const latitude = position.coords.latitude;
+                const longitude = position.coords.longitude;
+                const accuracy = position.coords.accuracy;
+
+                if (
+                    !Number.isFinite(latitude) ||
+                    !Number.isFinite(longitude) ||
+                    !Number.isFinite(accuracy) ||
+                    latitude < -90 ||
+                    latitude > 90 ||
+                    longitude < -180 ||
+                    longitude > 180 ||
+                    accuracy <= 0
+                ) {
+                    reject(
+                        new Error(
+                            "Invalid location received. Please try again."
+                        )
+                    );
+                    return;
+                }
+
+                resolve({
+                    latitude,
+                    longitude,
+                    accuracy
+                });
+            },
+
+            (error) => {
+
+                let errorMessage;
+
+                switch (error.code) {
+
+                    case error.PERMISSION_DENIED:
+                        errorMessage =
+                            "Location permission was denied. Open your browser's site settings and allow Location permission.";
+                        break;
+
+                    case error.POSITION_UNAVAILABLE:
+                        errorMessage =
+                            "Your device location is unavailable. Please turn ON Location/GPS and check your device settings.";
+                        break;
+
+                    case error.TIMEOUT:
+                        errorMessage =
+                            "Location request timed out. Please enable Location/GPS, move to an area with a better signal and try again.";
+                        break;
+
+                    default:
+                        errorMessage =
+                            "Unable to access your location. Please enable Location/GPS and try again.";
+                }
+
+                reject(new Error(errorMessage));
+            },
+
+            {
+                enableHighAccuracy: true,
+                timeout: 60000,
+                maximumAge: 0
+            }
+        );
+    });
+}
+
+// ------------------------------------------
+// Display location after successful GPS check
+// ------------------------------------------
+
+function displayLocation(location) {
+
+    verifiedLocation = location;
+
+    updateGPSStatus(
+        "GPS location obtained successfully. Accuracy: " +
+        Math.round(location.accuracy) +
+        " metres.",
+        true
+    );
+
+    if (mapLink) {
+        mapLink.href =
+            "https://www.google.com/maps?q=" +
+            location.latitude +
+            "," +
+            location.longitude;
+
+        mapLink.textContent = "View my location";
+        mapLink.style.display = "inline-block";
+        mapLink.target = "_blank";
+        mapLink.rel = "noopener noreferrer";
     }
 
     if (mapContainer) {
-      mapContainer.hidden = true;
+        mapContainer.style.display = "block";
     }
+}
 
-  } catch (error) {
+// ------------------------------------------
+// GPS button
+// ------------------------------------------
 
-    console.error("Registration error:", error);
+if (gpsButton) {
 
-    message.style.color = "red";
+    gpsButton.addEventListener("click", async () => {
 
-    message.textContent =
-      error.message || "சர்வர் பிழை. மீண்டும் முயற்சிக்கவும்.";
+        gpsButton.disabled = true;
+        gpsButton.textContent = "Checking GPS...";
 
-  } finally {
+        updateGPSStatus("Getting your location...");
 
-    submitButton.disabled = false;
+        try {
 
-    submitButton.textContent =
-      "விசாரணையைச் சமர்ப்பிக்கவும்";
+            const location = await requestGPS();
 
-  }
+            displayLocation(location);
 
-});
+        } catch (error) {
+
+            verifiedLocation = null;
+
+            updateGPSStatus(error.message);
+
+            showGPSPopup(error.message);
+
+        } finally {
+
+            gpsButton.disabled = false;
+            gpsButton.textContent = "Check GPS Location";
+        }
+    });
+}
+
+// ------------------------------------------
+// Registration form submission
+// ------------------------------------------
+
+if (form) {
+
+    form.addEventListener("submit", async (event) => {
+
+        event.preventDefault();
+
+        clearMessage();
+
+        // Honeypot field for basic bot protection
+        if (getValue("website")) {
+            return;
+        }
+
+        // Explicit location consent is required
+        if (!isChecked("gpsConsent")) {
+
+            showGPSPopup(
+                "Please read the location notice and give permission by selecting the GPS consent checkbox."
+            );
+
+            return;
+        }
+
+        // Required data consent
+        if (!isChecked("dataConsent")) {
+            showMessage("Please provide your data consent.");
+            return;
+        }
+
+        // Guardian consent
+        if (!isChecked("guardianConsent")) {
+            showMessage("Please provide guardian consent.");
+            return;
+        }
+
+        // Obtain a fresh location for this registration
+        submitButton.disabled = true;
+        submitButton.textContent = "Checking GPS...";
+
+        let location;
+
+        try {
+
+            updateGPSStatus("Checking your current location...");
+
+            location = await requestGPS();
+
+            displayLocation(location);
+
+        } catch (error) {
+
+            verifiedLocation = null;
+
+            updateGPSStatus(error.message);
+
+            showGPSPopup(error.message);
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Submit Registration";
+
+            return;
+        }
+
+        // Prepare registration data
+        const payload = {
+
+            schemeName: getValue("schemeName"),
+
+            guardianName: getValue("guardianName"),
+
+            phone: getValue("phone"),
+
+            ageGroup: getValue("ageGroup"),
+
+            gender: getValue("gender"),
+
+            district: getValue("district"),
+
+            address: getValue("address"),
+
+            education: getValue("education"),
+
+            dataConsent: true,
+
+            guardianConsent: true,
+
+            gpsConsent: true,
+
+            location: location
+        };
+
+        try {
+
+            submitButton.textContent = "Submitting Registration...";
+
+            const response = await fetch(API_URL, {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify(payload)
+            });
+
+            const result = await response.json().catch(() => ({}));
+
+            if (!response.ok || !result.success) {
+
+                throw new Error(
+                    result.message ||
+                    "Registration failed. Please try again."
+                );
+            }
+
+            showMessage(
+                "Registration submitted successfully! Registration ID: " +
+                result.registrationId,
+                "success"
+            );
+
+            form.reset();
+
+            verifiedLocation = null;
+
+            updateGPSStatus("GPS location not checked.");
+
+            if (mapContainer) {
+                mapContainer.style.display = "none";
+            }
+
+            if (mapLink) {
+                mapLink.removeAttribute("href");
+                mapLink.textContent = "";
+            }
+
+        } catch (error) {
+
+            console.error("Registration error:", error);
+
+            showMessage(
+                error.message ||
+                "Server error. Please try again later."
+            );
+
+        } finally {
+
+            submitButton.disabled = false;
+            submitButton.textContent = "Submit Registration";
+        }
+    });
+}
