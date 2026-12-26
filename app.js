@@ -14,17 +14,16 @@ const mapLink = document.getElementById("mapLink");
 
 let gpsLocation = null;
 
-
 // =====================================
-// GET GPS LOCATION
+// REQUEST GPS
 // =====================================
 
 function requestGPS() {
 
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve) => {
 
     if (!navigator.geolocation) {
-      reject(new Error("GPS is not supported."));
+      resolve(null);
       return;
     }
 
@@ -32,31 +31,20 @@ function requestGPS() {
 
       (position) => {
 
-        gpsLocation = {
+        resolve({
           latitude: position.coords.latitude,
           longitude: position.coords.longitude,
           accuracy: position.coords.accuracy
-        };
-
-        gpsStatus.textContent =
-          "இருப்பிடம் பெறப்பட்டது.";
-
-        mapLink.href =
-          `https://www.google.com/maps?q=${gpsLocation.latitude},${gpsLocation.longitude}`;
-
-        mapContainer.hidden = false;
-
-        resolve(gpsLocation);
+        });
 
       },
 
       (error) => {
 
-        gpsLocation = null;
+        console.log("GPS unavailable:", error.message);
 
-        mapContainer.hidden = true;
-
-        reject(error);
+        // Continue without GPS.
+        resolve(null);
 
       },
 
@@ -72,7 +60,6 @@ function requestGPS() {
 
 }
 
-
 // =====================================
 // FORM SUBMISSION
 // =====================================
@@ -87,6 +74,10 @@ form.addEventListener("submit", async (event) => {
   if (!form.reportValidity()) {
     return;
   }
+
+  // ===================================
+  // GET FORM DATA
+  // ===================================
 
   const schemeName =
     document.getElementById("schemeName").value;
@@ -118,7 +109,6 @@ form.addEventListener("submit", async (event) => {
   const guardianConsent =
     document.getElementById("guardianConsent").checked;
 
-
   // ===================================
   // VALIDATION
   // ===================================
@@ -140,36 +130,29 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
+  // ===================================
+  // SUBMIT BUTTON
+  // ===================================
+
+  submitButton.disabled = true;
 
   // ===================================
-  // GPS - OPTIONAL
+  // GPS OPTIONAL
   // ===================================
 
   gpsLocation = null;
 
-  if (gpsConsent.checked) {
+  if (gpsConsent && gpsConsent.checked) {
 
-    submitButton.disabled = true;
-    submitButton.textContent = "இருப்பிடத்தைப் பெறுகிறோம்...";
+    submitButton.textContent =
+      "இருப்பிடத்தைப் பெறுகிறோம்...";
 
-    try {
-
-      await requestGPS();
-
-    } catch (error) {
-
-      gpsLocation = null;
-
-      gpsStatus.textContent =
-        "இருப்பிடம் பகிரப்படவில்லை. GPS இல்லாமலும் தொடரலாம்.";
-
-    }
+    gpsLocation = await requestGPS();
 
   }
 
-
   // ===================================
-  // CREATE PAYLOAD
+  // PAYLOAD
   // ===================================
 
   const payload = {
@@ -191,13 +174,12 @@ form.addEventListener("submit", async (event) => {
 
   };
 
-
   // ===================================
-  // SUBMIT
+  // SEND TO WORKER
   // ===================================
 
-  submitButton.disabled = true;
-  submitButton.textContent = "சமர்ப்பிக்கப்படுகிறது...";
+  submitButton.textContent =
+    "விவரங்கள் சேமிக்கப்படுகின்றன...";
 
   try {
 
@@ -216,25 +198,37 @@ form.addEventListener("submit", async (event) => {
     const result = await response.json();
 
     if (!response.ok) {
+
       throw new Error(
-        result.error || "விசாரணையைச் சமர்ப்பிக்க முடியவில்லை."
+        result.error || "பதிவு செய்ய முடியவில்லை."
       );
+
     }
+
+    // =================================
+    // SUCCESS
+    // =================================
 
     message.style.color = "green";
 
     message.textContent =
-      `விசாரணை வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. பதிவு எண்: ${result.registrationId}`;
+      `விவரங்கள் வெற்றிகரமாகச் சேமிக்கப்பட்டன. பதிவு எண்: ${result.registrationId}`;
 
     form.reset();
 
     gpsLocation = null;
-    mapContainer.hidden = true;
-    gpsStatus.textContent = "";
+
+    if (gpsStatus) {
+      gpsStatus.textContent = "";
+    }
+
+    if (mapContainer) {
+      mapContainer.hidden = true;
+    }
 
   } catch (error) {
 
-    console.error(error);
+    console.error("Registration error:", error);
 
     message.style.color = "red";
 
