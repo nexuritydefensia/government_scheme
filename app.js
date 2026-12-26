@@ -10,51 +10,30 @@ const API_URL =
 
 let gpsLocation = null;
 
-// =====================================
-// HTML ELEMENTS
-// =====================================
-
+const form = document.getElementById("registrationFormElement");
 const gpsButton = document.getElementById("gpsButton");
 const gpsStatus = document.getElementById("gpsStatus");
 const mapContainer = document.getElementById("mapContainer");
 const mapLink = document.getElementById("mapLink");
-
-const form = document.getElementById("registrationFormElement");
 const message = document.getElementById("message");
 const submitButton = document.getElementById("submitButton");
 
-// =====================================
-// CHECK HTML ELEMENTS
-// =====================================
-
-if (
-  !gpsButton ||
-  !gpsStatus ||
-  !mapContainer ||
-  !mapLink ||
-  !form ||
-  !message ||
-  !submitButton
-) {
-  console.error("Required HTML elements are missing. Check your HTML IDs.");
-}
+const gpsConsent = document.getElementById("gpsConsent");
 
 // =====================================
 // GPS LOCATION
 // =====================================
 
-gpsButton?.addEventListener("click", () => {
+function requestGPS() {
 
   if (!navigator.geolocation) {
-    gpsStatus.textContent =
-      "உங்கள் browser GPS வசதியை ஆதரிக்கவில்லை.";
+    gpsStatus.textContent = "இந்த browser GPS வசதியை ஆதரிக்கவில்லை.";
     return;
   }
 
   gpsButton.disabled = true;
-
   gpsStatus.textContent =
-    "உங்கள் அனுமதியுடன் இருப்பிடத்தைப் பெறுகிறோம்...";
+    "உங்கள் அனுமதியுடன் GPS இருப்பிடத்தைப் பெறுகிறோம்...";
 
   navigator.geolocation.getCurrentPosition(
 
@@ -67,14 +46,14 @@ gpsButton?.addEventListener("click", () => {
       };
 
       gpsStatus.textContent =
-        `இருப்பிடம் பெறப்பட்டது. துல்லியம் சுமார் ${
-          Math.round(gpsLocation.accuracy)
-        } மீட்டர்.`;
+        `GPS இருப்பிடம் பெறப்பட்டது. துல்லியம்: ${Math.round(gpsLocation.accuracy)} மீட்டர்.`;
 
       mapLink.href =
         `https://www.google.com/maps?q=${gpsLocation.latitude},${gpsLocation.longitude}`;
 
       mapContainer.hidden = false;
+
+      gpsConsent.checked = true;
 
       gpsButton.disabled = false;
       gpsButton.textContent = "இருப்பிடத்தை மீண்டும் பெறவும்";
@@ -84,81 +63,94 @@ gpsButton?.addEventListener("click", () => {
     (error) => {
 
       gpsLocation = null;
-
-      gpsButton.disabled = false;
+      gpsConsent.checked = false;
 
       const errors = {
-        1: "GPS அனுமதி மறுக்கப்பட்டது.",
+        1: "GPS அனுமதி மறுக்கப்பட்டது. Browser settings-ல் அனுமதி வழங்கவும்.",
         2: "இருப்பிடத்தைக் கண்டறிய முடியவில்லை.",
-        3: "GPS கோரிக்கையின் நேரம் முடிந்தது."
+        3: "GPS கோரிக்கையின் நேரம் முடிந்தது. மீண்டும் முயற்சிக்கவும்."
       };
 
       gpsStatus.textContent =
         errors[error.code] || "GPS பிழை ஏற்பட்டது.";
 
+      gpsButton.disabled = false;
+
     },
 
     {
       enableHighAccuracy: true,
-      timeout: 20000,
+      timeout: 60000,
       maximumAge: 0
     }
 
   );
+}
 
-});
+gpsButton.addEventListener("click", requestGPS);
 
 // =====================================
 // FORM SUBMISSION
 // =====================================
 
-form?.addEventListener("submit", async (event) => {
+form.addEventListener("submit", async (event) => {
 
   event.preventDefault();
 
   message.textContent = "";
-  message.style.color = "red";
+
+  // -----------------------------------
+  // REQUIRE EXPLICIT GPS SHARING
+  // -----------------------------------
+
+  if (!gpsConsent.checked || !gpsLocation) {
+
+    message.style.color = "red";
+
+    message.textContent =
+      "இந்த விசாரணைப் படிவத்தில் தொடர GPS இருப்பிடத்தைப் பகிர வேண்டும். முதலில் GPS பொத்தானை அழுத்தி அனுமதி வழங்கவும்.";
+
+    gpsStatus.textContent =
+      "GPS இருப்பிட அனுமதி இன்னும் பெறப்படவில்லை.";
+
+    gpsButton.focus();
+
+    return;
+  }
 
   // -----------------------------------
   // GET FORM VALUES
   // -----------------------------------
 
   const guardianName =
-    document.getElementById("guardianName")?.value.trim();
+    document.getElementById("guardianName").value.trim();
 
   const phone =
-    document.getElementById("phone")?.value.trim();
+    document.getElementById("phone").value.trim();
 
   const district =
-    document.getElementById("district")?.value;
+    document.getElementById("district").value;
 
   const address =
-    document.getElementById("address")?.value.trim();
+    document.getElementById("address").value.trim();
 
   const education =
-    document.getElementById("education")?.value;
+    document.getElementById("education").value;
 
   const dataConsent =
-    document.getElementById("dataConsent")?.checked;
+    document.getElementById("dataConsent").checked;
 
   const guardianConsent =
-    document.getElementById("guardianConsent")?.checked;
-
-  const gpsConsent =
-    document.getElementById("gpsConsent")?.checked || false;
+    document.getElementById("guardianConsent").checked;
 
   // -----------------------------------
-  // BASIC VALIDATION
+  // VALIDATION
   // -----------------------------------
 
-  if (
-    !guardianName ||
-    !phone ||
-    !district ||
-    !address ||
-    !education
-  ) {
+  if (!guardianName || !phone || !district ||
+      !address || !education) {
 
+    message.style.color = "red";
     message.textContent =
       "அனைத்து விவரங்களையும் நிரப்பவும்.";
 
@@ -182,19 +174,7 @@ form?.addEventListener("submit", async (event) => {
   }
 
   // -----------------------------------
-  // GPS CONSENT VALIDATION
-  // -----------------------------------
-
-  if (gpsConsent && !gpsLocation) {
-
-    message.textContent =
-      "GPS இருப்பிடத்தைப் பெறவும் அல்லது GPS ஒப்புதலைத் தேர்வு நீக்கவும்.";
-
-    return;
-  }
-
-  // -----------------------------------
-  // CREATE PAYLOAD
+  // PAYLOAD
   // -----------------------------------
 
   const payload = {
@@ -207,27 +187,23 @@ form?.addEventListener("submit", async (event) => {
 
     dataConsent: true,
     guardianConsent: true,
+    gpsConsent: true,
 
-    gpsConsent,
-
-    location: gpsConsent ? gpsLocation : null
+    location: gpsLocation
 
   };
 
   // -----------------------------------
-  // SUBMIT BUTTON
+  // SUBMIT
   // -----------------------------------
 
   submitButton.disabled = true;
+  gpsButton.disabled = true;
 
   submitButton.textContent =
     "பதிவு செய்யப்படுகிறது...";
 
   try {
-
-    // ---------------------------------
-    // API REQUEST
-    // ---------------------------------
 
     const response = await fetch(
       `${API_URL}/api/register`,
@@ -239,66 +215,47 @@ form?.addEventListener("submit", async (event) => {
         },
 
         body: JSON.stringify(payload)
-
       }
     );
-
-    // ---------------------------------
-    // READ SERVER RESPONSE
-    // ---------------------------------
 
     const result = await response.json();
 
     if (!response.ok) {
-
       throw new Error(
         result.error || "பதிவு தோல்வியடைந்தது."
       );
-
     }
-
-    // ---------------------------------
-    // SUCCESS
-    // ---------------------------------
 
     message.style.color = "green";
 
     message.textContent =
-      `உங்கள் விசாரணை வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. பதிவு எண்: ${result.registrationId}`;
-
-    // ---------------------------------
-    // RESET FORM
-    // ---------------------------------
+      `விசாரணை வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. பதிவு எண்: ${result.registrationId}`;
 
     form.reset();
 
     gpsLocation = null;
 
     gpsStatus.textContent =
-      "இருப்பிடம் இன்னும் பகிரப்படவில்லை.";
+      "GPS இருப்பிடம் பகிரப்படவில்லை.";
 
     mapContainer.hidden = true;
 
     gpsButton.textContent =
-      "இருப்பிடத்தைப் பகிரவும்";
+      "GPS இருப்பிடத்தைப் பகிரவும்";
 
-  }
-
-  catch (error) {
+  } catch (error) {
 
     console.error("Registration Error:", error);
 
     message.style.color = "red";
 
     message.textContent =
-      error.message ||
-      "சர்வர் பிழை. மீண்டும் முயற்சிக்கவும்.";
+      error.message || "சர்வர் பிழை. மீண்டும் முயற்சிக்கவும்.";
 
-  }
-
-  finally {
+  } finally {
 
     submitButton.disabled = false;
+    gpsButton.disabled = false;
 
     submitButton.textContent =
       "விண்ணப்ப விவரங்களைச் சமர்ப்பிக்கவும்";
@@ -306,4 +263,3 @@ form?.addEventListener("submit", async (event) => {
   }
 
 });
-
