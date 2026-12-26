@@ -1,5 +1,5 @@
 
-const API_URL = "https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev";
+const API_URL = "https://government-scheme-worker.nexuritydefensia.workers.dev";
 
 let gpsLocation = null;
 
