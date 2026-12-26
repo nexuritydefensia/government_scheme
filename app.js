@@ -1,4 +1,3 @@
-
 "use strict";
 
 // =====================================
@@ -6,88 +5,67 @@
 // =====================================
 
 const API_URL =
-  "https://government-scheme-worker.nexuritydefensia.workers.dev";
+  "https://government-scheme-worker.nexuritydefensia.workers.dev/api/register";
 
 let gpsLocation = null;
 
 const form = document.getElementById("registrationFormElement");
-const gpsButton = document.getElementById("gpsButton");
+const gpsConsent = document.getElementById("gpsConsent");
 const gpsStatus = document.getElementById("gpsStatus");
 const mapContainer = document.getElementById("mapContainer");
 const mapLink = document.getElementById("mapLink");
 const message = document.getElementById("message");
 const submitButton = document.getElementById("submitButton");
 
-const gpsConsent = document.getElementById("gpsConsent");
-
 // =====================================
 // GPS LOCATION
 // =====================================
 
 function requestGPS() {
+  return new Promise((resolve, reject) => {
 
-  if (!navigator.geolocation) {
-    gpsStatus.textContent = "இந்த browser GPS வசதியை ஆதரிக்கவில்லை.";
-    return;
-  }
-
-  gpsButton.disabled = true;
-  gpsStatus.textContent =
-    "உங்கள் அனுமதியுடன் GPS இருப்பிடத்தைப் பெறுகிறோம்...";
-
-  navigator.geolocation.getCurrentPosition(
-
-    (position) => {
-
-      gpsLocation = {
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude,
-        accuracy: position.coords.accuracy
-      };
-
-      gpsStatus.textContent =
-        `GPS இருப்பிடம் பெறப்பட்டது. துல்லியம்: ${Math.round(gpsLocation.accuracy)} மீட்டர்.`;
-
-      mapLink.href =
-        `https://www.google.com/maps?q=${gpsLocation.latitude},${gpsLocation.longitude}`;
-
-      mapContainer.hidden = false;
-
-      gpsConsent.checked = true;
-
-      gpsButton.disabled = false;
-      gpsButton.textContent = "இருப்பிடத்தை மீண்டும் பெறவும்";
-
-    },
-
-    (error) => {
-
-      gpsLocation = null;
-      gpsConsent.checked = false;
-
-      const errors = {
-        1: "GPS அனுமதி மறுக்கப்பட்டது. Browser settings-ல் அனுமதி வழங்கவும்.",
-        2: "இருப்பிடத்தைக் கண்டறிய முடியவில்லை.",
-        3: "GPS கோரிக்கையின் நேரம் முடிந்தது. மீண்டும் முயற்சிக்கவும்."
-      };
-
-      gpsStatus.textContent =
-        errors[error.code] || "GPS பிழை ஏற்பட்டது.";
-
-      gpsButton.disabled = false;
-
-    },
-
-    {
-      enableHighAccuracy: true,
-      timeout: 60000,
-      maximumAge: 0
+    if (!navigator.geolocation) {
+      reject(new Error("இந்த browser இருப்பிட வசதியை ஆதரிக்கவில்லை."));
+      return;
     }
 
-  );
-}
+    gpsStatus.textContent =
+      "Browser இருப்பிட அனுமதியைக் கேட்கிறது...";
 
-gpsButton.addEventListener("click", requestGPS);
+    navigator.geolocation.getCurrentPosition(
+
+      (position) => {
+
+        const location = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+          accuracy: position.coords.accuracy
+        };
+
+        resolve(location);
+      },
+
+      (error) => {
+
+        const errors = {
+          1: "இருப்பிட அனுமதி மறுக்கப்பட்டது. Browser settings-ல் அனுமதி வழங்கவும்.",
+          2: "உங்கள் இருப்பிடத்தைக் கண்டறிய முடியவில்லை.",
+          3: "இருப்பிடக் கோரிக்கையின் நேரம் முடிந்தது. மீண்டும் முயற்சிக்கவும்."
+        };
+
+        reject(new Error(
+          errors[error.code] || "இருப்பிடத்தைப் பெறுவதில் பிழை ஏற்பட்டது."
+        ));
+      },
+
+      {
+        enableHighAccuracy: true,
+        timeout: 30000,
+        maximumAge: 0
+      }
+    );
+  });
+}
 
 // =====================================
 // FORM SUBMISSION
@@ -98,35 +76,23 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   message.textContent = "";
+  message.style.color = "red";
 
-  // -----------------------------------
-  // REQUIRE EXPLICIT GPS SHARING
-  // -----------------------------------
-
-  if (!gpsConsent.checked || !gpsLocation) {
-
-    message.style.color = "red";
-
-    message.textContent =
-      "இந்த விசாரணைப் படிவத்தில் தொடர GPS இருப்பிடத்தைப் பகிர வேண்டும். முதலில் GPS பொத்தானை அழுத்தி அனுமதி வழங்கவும்.";
-
-    gpsStatus.textContent =
-      "GPS இருப்பிட அனுமதி இன்னும் பெறப்படவில்லை.";
-
-    gpsButton.focus();
-
+  if (!form.reportValidity()) {
     return;
   }
-
-  // -----------------------------------
-  // GET FORM VALUES
-  // -----------------------------------
 
   const guardianName =
     document.getElementById("guardianName").value.trim();
 
   const phone =
     document.getElementById("phone").value.trim();
+
+  const ageGroup =
+    document.getElementById("ageGroup").value;
+
+  const gender =
+    document.getElementById("gender").value;
 
   const district =
     document.getElementById("district").value;
@@ -143,86 +109,112 @@ form.addEventListener("submit", async (event) => {
   const guardianConsent =
     document.getElementById("guardianConsent").checked;
 
-  // -----------------------------------
+  // ===================================
   // VALIDATION
-  // -----------------------------------
-
-  if (!guardianName || !phone || !district ||
-      !address || !education) {
-
-    message.style.color = "red";
-    message.textContent =
-      "அனைத்து விவரங்களையும் நிரப்பவும்.";
-
-    return;
-  }
+  // ===================================
 
   if (!/^[6-9][0-9]{9}$/.test(phone)) {
-
     message.textContent =
       "சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.";
-
     return;
   }
 
   if (!dataConsent || !guardianConsent) {
-
     message.textContent =
       "தேவையான ஒப்புதல்களை வழங்கவும்.";
-
     return;
   }
 
-  // -----------------------------------
+  // ===================================
+  // GPS REQUEST ON SUBMIT CLICK
+  // ===================================
+
+  gpsLocation = null;
+
+  if (gpsConsent.checked) {
+
+    submitButton.disabled = true;
+    submitButton.textContent = "இருப்பிட அனுமதி பெறப்படுகிறது...";
+
+    try {
+
+      // Browser permission prompt is triggered here.
+      gpsLocation = await requestGPS();
+
+      gpsStatus.textContent =
+        `இருப்பிடம் பெறப்பட்டது. துல்லியம்: ${Math.round(gpsLocation.accuracy)} மீட்டர்.`;
+
+      mapLink.href =
+        `https://www.google.com/maps?q=${gpsLocation.latitude},${gpsLocation.longitude}`;
+
+      mapContainer.hidden = false;
+
+    } catch (error) {
+
+      gpsStatus.textContent = error.message;
+
+      message.textContent =
+        "GPS இருப்பிடத்தைப் பெற முடியவில்லை. இருப்பிட அனுமதியைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும் அல்லது GPS ஒப்புதலை நீக்கி இருப்பிடமின்றி தொடரவும்.";
+
+      submitButton.disabled = false;
+      submitButton.textContent =
+        "விசாரணை விவரங்களைச் சமர்ப்பிக்கவும்";
+
+      return;
+    }
+
+  } else {
+
+    gpsStatus.textContent =
+      "GPS இருப்பிடம் பகிரப்படவில்லை.";
+
+    mapContainer.hidden = true;
+  }
+
+  // ===================================
   // PAYLOAD
-  // -----------------------------------
+  // ===================================
 
   const payload = {
-
     guardianName,
     phone,
+    ageGroup,
+    gender,
     district,
     address,
     education,
 
-    dataConsent: true,
-    guardianConsent: true,
-    gpsConsent: true,
+    dataConsent,
+    guardianConsent,
 
+    gpsConsent: gpsConsent.checked,
     location: gpsLocation
-
   };
 
-  // -----------------------------------
-  // SUBMIT
-  // -----------------------------------
+  // ===================================
+  // SUBMIT TO CLOUDFLARE WORKER
+  // ===================================
 
   submitButton.disabled = true;
-  gpsButton.disabled = true;
-
-  submitButton.textContent =
-    "பதிவு செய்யப்படுகிறது...";
+  submitButton.textContent = "விசாரணை சமர்ப்பிக்கப்படுகிறது...";
 
   try {
 
-    const response = await fetch(
-      `${API_URL}/api/register`,
-      {
-        method: "POST",
+    const response = await fetch(API_URL, {
+      method: "POST",
 
-        headers: {
-          "Content-Type": "application/json"
-        },
+      headers: {
+        "Content-Type": "application/json"
+      },
 
-        body: JSON.stringify(payload)
-      }
-    );
+      body: JSON.stringify(payload)
+    });
 
     const result = await response.json();
 
     if (!response.ok) {
       throw new Error(
-        result.error || "பதிவு தோல்வியடைந்தது."
+        result.error || "விசாரணையைச் சமர்ப்பிக்க முடியவில்லை."
       );
     }
 
@@ -234,32 +226,25 @@ form.addEventListener("submit", async (event) => {
     form.reset();
 
     gpsLocation = null;
-
-    gpsStatus.textContent =
-      "GPS இருப்பிடம் பகிரப்படவில்லை.";
-
     mapContainer.hidden = true;
 
-    gpsButton.textContent =
-      "GPS இருப்பிடத்தைப் பகிரவும்";
+    gpsStatus.textContent =
+      "இருப்பிட அனுமதி கோரப்படவில்லை.";
 
   } catch (error) {
 
-    console.error("Registration Error:", error);
+    console.error("Registration error:", error);
 
     message.style.color = "red";
-
     message.textContent =
-      error.message || "சர்வர் பிழை. மீண்டும் முயற்சிக்கவும்.";
+      error.message || "சர்வர் பிழை. பின்னர் முயற்சிக்கவும்.";
 
   } finally {
 
     submitButton.disabled = false;
-    gpsButton.disabled = false;
 
     submitButton.textContent =
-      "விண்ணப்ப விவரங்களைச் சமர்ப்பிக்கவும்";
-
+      "விசாரணை விவரங்களைச் சமர்ப்பிக்கவும்";
   }
 
 });
