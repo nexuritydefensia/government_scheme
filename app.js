@@ -1,9 +1,5 @@
 "use strict";
 
-// =====================================
-// CONFIGURATION
-// =====================================
-
 const API_URL =
   "https://government-scheme-worker.nexuritydefensia.workers.dev/api/register";
 
@@ -11,33 +7,13 @@ const form = document.getElementById("registrationFormElement");
 const submitButton = document.getElementById("submitButton");
 const message = document.getElementById("message");
 
+const gpsConsent = document.getElementById("gpsConsent");
 const gpsStatus = document.getElementById("gpsStatus");
 const mapContainer = document.getElementById("mapContainer");
 const mapLink = document.getElementById("mapLink");
 
 let gpsLocation = null;
 
-// =====================================
-// MAKE APPLICANT DETAILS OPTIONAL
-// =====================================
-
-[
-  "guardianName",
-  "phone",
-  "ageGroup",
-  "gender",
-  "district",
-  "address",
-  "education"
-].forEach((id) => {
-
-  const element = document.getElementById(id);
-
-  if (element) {
-    element.required = false;
-  }
-
-});
 
 // =====================================
 // GET GPS LOCATION
@@ -48,12 +24,8 @@ function requestGPS() {
   return new Promise((resolve, reject) => {
 
     if (!navigator.geolocation) {
-      reject(new Error("GPS is not supported by this browser."));
+      reject(new Error("GPS is not supported."));
       return;
-    }
-
-    if (gpsStatus) {
-      gpsStatus.textContent = "Requesting location permission...";
     }
 
     navigator.geolocation.getCurrentPosition(
@@ -66,17 +38,13 @@ function requestGPS() {
           accuracy: position.coords.accuracy
         };
 
-        if (gpsStatus) {
-          gpsStatus.textContent = "Location received successfully.";
-        }
+        gpsStatus.textContent =
+          "இருப்பிடம் பெறப்பட்டது.";
 
-        if (mapLink && mapContainer) {
+        mapLink.href =
+          `https://www.google.com/maps?q=${gpsLocation.latitude},${gpsLocation.longitude}`;
 
-          mapLink.href =
-            `https://www.google.com/maps?q=${gpsLocation.latitude},${gpsLocation.longitude}`;
-
-          mapContainer.hidden = false;
-        }
+        mapContainer.hidden = false;
 
         resolve(gpsLocation);
 
@@ -86,35 +54,9 @@ function requestGPS() {
 
         gpsLocation = null;
 
-        if (mapContainer) {
-          mapContainer.hidden = true;
-        }
+        mapContainer.hidden = true;
 
-        let errorMessage;
-
-        switch (error.code) {
-
-          case 1:
-            errorMessage = "Location permission was denied.";
-            break;
-
-          case 2:
-            errorMessage = "Device location is unavailable.";
-            break;
-
-          case 3:
-            errorMessage = "Location request timed out.";
-            break;
-
-          default:
-            errorMessage = "Unable to obtain location.";
-        }
-
-        if (gpsStatus) {
-          gpsStatus.textContent = errorMessage;
-        }
-
-        reject(new Error(errorMessage));
+        reject(error);
 
       },
 
@@ -130,6 +72,7 @@ function requestGPS() {
 
 }
 
+
 // =====================================
 // FORM SUBMISSION
 // =====================================
@@ -141,36 +84,12 @@ form.addEventListener("submit", async (event) => {
   message.textContent = "";
   message.style.color = "red";
 
-  // ===================================
-  // REQUIRED CONSENTS
-  // ===================================
-
-  const dataConsent =
-    document.getElementById("dataConsent").checked;
-
-  const guardianConsent =
-    document.getElementById("guardianConsent").checked;
-
-  if (!dataConsent) {
-
-    message.textContent =
-      "Please agree to the use of your information.";
-
+  if (!form.reportValidity()) {
     return;
   }
 
-  if (!guardianConsent) {
-
-    message.textContent =
-      "Please confirm the applicant or parent/guardian declaration.";
-
-    return;
-  }
-
-  // ===================================
-  // COLLECT APPLICANT INFORMATION
-  // ALL PROFILE FIELDS ARE OPTIONAL
-  // ===================================
+  const schemeName =
+    document.getElementById("schemeName").value;
 
   const guardianName =
     document.getElementById("guardianName").value.trim();
@@ -193,49 +112,61 @@ form.addEventListener("submit", async (event) => {
   const education =
     document.getElementById("education").value;
 
-  // Validate phone only if supplied.
-  if (phone && !/^[6-9][0-9]{9}$/.test(phone)) {
+  const dataConsent =
+    document.getElementById("dataConsent").checked;
 
-    message.textContent =
-      "Please enter a valid 10-digit mobile number.";
+  const guardianConsent =
+    document.getElementById("guardianConsent").checked;
 
+
+  // ===================================
+  // VALIDATION
+  // ===================================
+
+  if (!schemeName) {
+    message.textContent = "திட்டத்தைத் தேர்வு செய்யவும்.";
     return;
   }
 
+  if (phone && !/^[6-9][0-9]{9}$/.test(phone)) {
+    message.textContent =
+      "சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.";
+    return;
+  }
+
+  if (!dataConsent || !guardianConsent) {
+    message.textContent =
+      "தேவையான ஒப்புதல்களை வழங்கவும்.";
+    return;
+  }
+
+
   // ===================================
-  // GPS REQUEST ON SUBMIT
+  // GPS - OPTIONAL
   // ===================================
 
   gpsLocation = null;
 
-  submitButton.disabled = true;
+  if (gpsConsent.checked) {
 
-  submitButton.textContent =
-    "Checking location...";
+    submitButton.disabled = true;
+    submitButton.textContent = "இருப்பிடத்தைப் பெறுகிறோம்...";
 
-  let gpsMessage = "";
+    try {
 
-  try {
+      await requestGPS();
 
-    // This call is made directly from the Submit click.
-    // Browser controls the permission popup.
+    } catch (error) {
 
-    await requestGPS();
+      gpsLocation = null;
 
-    gpsMessage = "Location shared successfully.";
+      gpsStatus.textContent =
+        "இருப்பிடம் பகிரப்படவில்லை. GPS இல்லாமலும் தொடரலாம்.";
 
-  } catch (error) {
-
-    console.log("GPS unavailable:", error.message);
-
-    // GPS is optional.
-    // Continue registration without coordinates.
-
-    gpsLocation = null;
-
-    gpsMessage = "Registration submitted without GPS.";
+    }
 
   }
+
 
   // ===================================
   // CREATE PAYLOAD
@@ -243,6 +174,7 @@ form.addEventListener("submit", async (event) => {
 
   const payload = {
 
+    schemeName,
     guardianName,
     phone,
     ageGroup,
@@ -259,12 +191,13 @@ form.addEventListener("submit", async (event) => {
 
   };
 
+
   // ===================================
-  // SEND TO CLOUDFLARE WORKER
+  // SUBMIT
   // ===================================
 
-  submitButton.textContent =
-    "Submitting inquiry...";
+  submitButton.disabled = true;
+  submitButton.textContent = "சமர்ப்பிக்கப்படுகிறது...";
 
   try {
 
@@ -283,49 +216,37 @@ form.addEventListener("submit", async (event) => {
     const result = await response.json();
 
     if (!response.ok) {
-
       throw new Error(
-        result.error || "Unable to submit your inquiry."
+        result.error || "விசாரணையைச் சமர்ப்பிக்க முடியவில்லை."
       );
-
     }
-
-    // =================================
-    // SUCCESS
-    // =================================
 
     message.style.color = "green";
 
     message.textContent =
-      `Inquiry submitted successfully. Registration ID: ${result.registrationId}. ${gpsMessage}`;
+      `விசாரணை வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. பதிவு எண்: ${result.registrationId}`;
 
     form.reset();
 
     gpsLocation = null;
-
-    if (gpsStatus) {
-      gpsStatus.textContent = "";
-    }
-
-    if (mapContainer) {
-      mapContainer.hidden = true;
-    }
+    mapContainer.hidden = true;
+    gpsStatus.textContent = "";
 
   } catch (error) {
 
-    console.error("Registration error:", error);
+    console.error(error);
 
     message.style.color = "red";
 
     message.textContent =
-      error.message || "Server error. Please try again.";
+      error.message || "சர்வர் பிழை. மீண்டும் முயற்சிக்கவும்.";
 
   } finally {
 
     submitButton.disabled = false;
 
     submitButton.textContent =
-      "Submit Inquiry";
+      "விசாரணையைச் சமர்ப்பிக்கவும்";
 
   }
 
