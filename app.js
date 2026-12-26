@@ -7,18 +7,40 @@
 const API_URL =
   "https://government-scheme-worker.nexuritydefensia.workers.dev/api/register";
 
-let gpsLocation = null;
-
 const form = document.getElementById("registrationFormElement");
-const gpsConsent = document.getElementById("gpsConsent");
+const submitButton = document.getElementById("submitButton");
+const message = document.getElementById("message");
+
 const gpsStatus = document.getElementById("gpsStatus");
 const mapContainer = document.getElementById("mapContainer");
 const mapLink = document.getElementById("mapLink");
-const message = document.getElementById("message");
-const submitButton = document.getElementById("submitButton");
+
+let gpsLocation = null;
 
 // =====================================
-// REQUEST GPS LOCATION
+// MAKE APPLICANT DETAILS OPTIONAL
+// =====================================
+
+[
+  "guardianName",
+  "phone",
+  "ageGroup",
+  "gender",
+  "district",
+  "address",
+  "education"
+].forEach((id) => {
+
+  const element = document.getElementById(id);
+
+  if (element) {
+    element.required = false;
+  }
+
+});
+
+// =====================================
+// GET GPS LOCATION
 // =====================================
 
 function requestGPS() {
@@ -26,14 +48,13 @@ function requestGPS() {
   return new Promise((resolve, reject) => {
 
     if (!navigator.geolocation) {
-      reject(new Error(
-        "உங்கள் browser GPS வசதியை ஆதரிக்கவில்லை."
-      ));
+      reject(new Error("GPS is not supported by this browser."));
       return;
     }
 
-    gpsStatus.textContent =
-      "உங்கள் இருப்பிடத்தைப் பெறுகிறோம்...";
+    if (gpsStatus) {
+      gpsStatus.textContent = "Requesting location permission...";
+    }
 
     navigator.geolocation.getCurrentPosition(
 
@@ -45,88 +66,68 @@ function requestGPS() {
           accuracy: position.coords.accuracy
         };
 
-        gpsStatus.textContent =
-          `இருப்பிடம் பெறப்பட்டது. துல்லியம்: ${Math.round(gpsLocation.accuracy)} மீட்டர்.`;
+        if (gpsStatus) {
+          gpsStatus.textContent = "Location received successfully.";
+        }
 
-        mapLink.href =
-          `https://www.google.com/maps?q=${gpsLocation.latitude},${gpsLocation.longitude}`;
+        if (mapLink && mapContainer) {
 
-        mapContainer.hidden = false;
+          mapLink.href =
+            `https://www.google.com/maps?q=${gpsLocation.latitude},${gpsLocation.longitude}`;
+
+          mapContainer.hidden = false;
+        }
 
         resolve(gpsLocation);
+
       },
 
       (error) => {
 
         gpsLocation = null;
 
-        const errors = {
-          1: "Location permission denied. Please allow location access in Chrome settings.",
-          2: "Unable to detect your location. Check your device location settings.",
-          3: "Location request timed out. Please try again."
-        };
+        if (mapContainer) {
+          mapContainer.hidden = true;
+        }
 
-        reject(new Error(
-          errors[error.code] || "Unable to get GPS location."
-        ));
+        let errorMessage;
+
+        switch (error.code) {
+
+          case 1:
+            errorMessage = "Location permission was denied.";
+            break;
+
+          case 2:
+            errorMessage = "Device location is unavailable.";
+            break;
+
+          case 3:
+            errorMessage = "Location request timed out.";
+            break;
+
+          default:
+            errorMessage = "Unable to obtain location.";
+        }
+
+        if (gpsStatus) {
+          gpsStatus.textContent = errorMessage;
+        }
+
+        reject(new Error(errorMessage));
+
       },
 
       {
         enableHighAccuracy: true,
-        timeout: 30000,
+        timeout: 60000,
         maximumAge: 0
       }
+
     );
 
   });
-}
 
-// =====================================
-// CHECK GPS PERMISSION
-// =====================================
-
-async function checkGPSPermission() {
-
-  try {
-
-    // If browser does not support Permissions API,
-    // directly request location.
-    if (!navigator.permissions) {
-      return await requestGPS();
-    }
-
-    const permission = await navigator.permissions.query({
-      name: "geolocation"
-    });
-
-    console.log("GPS permission:", permission.state);
-
-    // Permission already granted.
-    if (permission.state === "granted") {
-      return await requestGPS();
-    }
-
-    // Permission not decided.
-    // Browser may display Allow / Block popup.
-    if (permission.state === "prompt") {
-      return await requestGPS();
-    }
-
-    // Permission previously denied.
-    if (permission.state === "denied") {
-
-      throw new Error(
-        "Location permission is blocked. Please enable it in Chrome settings."
-      );
-    }
-
-    throw new Error("Unable to check GPS permission.");
-
-  } catch (error) {
-
-    throw error;
-
-  }
 }
 
 // =====================================
@@ -140,13 +141,35 @@ form.addEventListener("submit", async (event) => {
   message.textContent = "";
   message.style.color = "red";
 
-  // Check required HTML fields.
-  if (!form.reportValidity()) {
+  // ===================================
+  // REQUIRED CONSENTS
+  // ===================================
+
+  const dataConsent =
+    document.getElementById("dataConsent").checked;
+
+  const guardianConsent =
+    document.getElementById("guardianConsent").checked;
+
+  if (!dataConsent) {
+
+    message.textContent =
+      "Please agree to the use of your information.";
+
+    return;
+  }
+
+  if (!guardianConsent) {
+
+    message.textContent =
+      "Please confirm the applicant or parent/guardian declaration.";
+
     return;
   }
 
   // ===================================
-  // GET FORM VALUES
+  // COLLECT APPLICANT INFORMATION
+  // ALL PROFILE FIELDS ARE OPTIONAL
   // ===================================
 
   const guardianName =
@@ -170,79 +193,48 @@ form.addEventListener("submit", async (event) => {
   const education =
     document.getElementById("education").value;
 
-  const dataConsent =
-    document.getElementById("dataConsent").checked;
-
-  const guardianConsent =
-    document.getElementById("guardianConsent").checked;
-
-  // ===================================
-  // VALIDATION
-  // ===================================
-
-  if (!/^[6-9][0-9]{9}$/.test(phone)) {
+  // Validate phone only if supplied.
+  if (phone && !/^[6-9][0-9]{9}$/.test(phone)) {
 
     message.textContent =
-      "சரியான 10 இலக்க மொபைல் எண்ணை உள்ளிடவும்.";
-
-    return;
-  }
-
-  if (!dataConsent || !guardianConsent) {
-
-    message.textContent =
-      "தேவையான ஒப்புதல்களை வழங்கவும்.";
+      "Please enter a valid 10-digit mobile number.";
 
     return;
   }
 
   // ===================================
-  // GPS PERMISSION
+  // GPS REQUEST ON SUBMIT
   // ===================================
 
   gpsLocation = null;
 
-  if (gpsConsent.checked) {
+  submitButton.disabled = true;
 
-    submitButton.disabled = true;
+  submitButton.textContent =
+    "Checking location...";
 
-    submitButton.textContent =
-      "GPS அனுமதி சரிபார்க்கப்படுகிறது...";
+  let gpsMessage = "";
 
-    try {
+  try {
 
-      // Check permission and request fresh coordinates.
-      await checkGPSPermission();
+    // This call is made directly from the Submit click.
+    // Browser controls the permission popup.
 
-    } catch (error) {
+    await requestGPS();
 
-      console.error("GPS Error:", error);
+    gpsMessage = "Location shared successfully.";
 
-      gpsLocation = null;
+  } catch (error) {
 
-      mapContainer.hidden = true;
+    console.log("GPS unavailable:", error.message);
 
-      gpsStatus.textContent = error.message;
-
-      message.textContent =
-        "GPS இருப்பிடத்தைப் பெற முடியவில்லை. Browser settings-ல் அனுமதியைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும் அல்லது GPS ஒப்புதலை நீக்கி தொடரவும்.";
-
-      submitButton.disabled = false;
-
-      submitButton.textContent =
-        "விசாரணை விவரங்களைச் சமர்ப்பிக்கவும்";
-
-      return;
-    }
-
-  } else {
+    // GPS is optional.
+    // Continue registration without coordinates.
 
     gpsLocation = null;
 
-    gpsStatus.textContent =
-      "GPS இருப்பிடம் பகிரப்படவில்லை.";
+    gpsMessage = "Registration submitted without GPS.";
 
-    mapContainer.hidden = true;
   }
 
   // ===================================
@@ -262,8 +254,7 @@ form.addEventListener("submit", async (event) => {
     dataConsent: true,
     guardianConsent: true,
 
-    gpsConsent: gpsConsent.checked,
-
+    gpsConsent: gpsLocation !== null,
     location: gpsLocation
 
   };
@@ -272,10 +263,8 @@ form.addEventListener("submit", async (event) => {
   // SEND TO CLOUDFLARE WORKER
   // ===================================
 
-  submitButton.disabled = true;
-
   submitButton.textContent =
-    "விசாரணை சமர்ப்பிக்கப்படுகிறது...";
+    "Submitting inquiry...";
 
   try {
 
@@ -296,7 +285,7 @@ form.addEventListener("submit", async (event) => {
     if (!response.ok) {
 
       throw new Error(
-        result.error || "விசாரணையைச் சமர்ப்பிக்க முடியவில்லை."
+        result.error || "Unable to submit your inquiry."
       );
 
     }
@@ -308,32 +297,35 @@ form.addEventListener("submit", async (event) => {
     message.style.color = "green";
 
     message.textContent =
-      `விசாரணை வெற்றிகரமாகப் பதிவு செய்யப்பட்டது. பதிவு எண்: ${result.registrationId}`;
+      `Inquiry submitted successfully. Registration ID: ${result.registrationId}. ${gpsMessage}`;
 
     form.reset();
 
     gpsLocation = null;
 
-    mapContainer.hidden = true;
+    if (gpsStatus) {
+      gpsStatus.textContent = "";
+    }
 
-    gpsStatus.textContent =
-      "இருப்பிட அனுமதி கோரப்படவில்லை.";
+    if (mapContainer) {
+      mapContainer.hidden = true;
+    }
 
   } catch (error) {
 
-    console.error("Registration Error:", error);
+    console.error("Registration error:", error);
 
     message.style.color = "red";
 
     message.textContent =
-      error.message || "சர்வர் பிழை. பின்னர் முயற்சிக்கவும்.";
+      error.message || "Server error. Please try again.";
 
   } finally {
 
     submitButton.disabled = false;
 
     submitButton.textContent =
-      "விசாரணை விவரங்களைச் சமர்ப்பிக்கவும்";
+      "Submit Inquiry";
 
   }
 
