@@ -1,122 +1,163 @@
+
 <!DOCTYPE html>
 <html lang="ta">
 
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<meta name="description"
-content="அண்ணன் சீர் மற்றும் தாய்மாமன் தங்க மோதிரம் உள்ளிட்ட நலத்திட்டங்கள் பற்றிய தனியார் தகவல் விசாரணை மையம்.">
+    <meta name="description"
+        content="அண்ணன் சீர் மற்றும் தாய்மாமன் தங்க மோதிரம் உள்ளிட்ட நலத்திட்டங்கள் பற்றிய தனியார் தகவல் விசாரணை மையம்.">
 
-<title>Welfare Scheme Information Centre</title>
+    <title>Welfare Scheme Information Centre</title>
 
-<link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css">
 
-<style>
-.scheme-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit,minmax(260px,1fr));
-  gap: 22px;
-  margin: 25px 0;
-}
+    <style>
+        .scheme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 22px;
+            margin: 25px 0;
+        }
 
-.scheme-card {
-  background: white;
-  border-radius: 15px;
-  overflow: hidden;
-  box-shadow: 0 5px 20px rgba(0,0,0,.09);
-}
+        .scheme-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,.09);
+        }
 
-.scheme-card img {
-  width: 100%;
-  height: 230px;
-  object-fit: cover;
-}
+        .scheme-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+        }
 
-.scheme-content {
-  padding: 20px;
-}
+        .scheme-content {
+            padding: 20px;
+        }
 
-.scheme-content h3 {
-  margin-top: 0;
-}
+        .scheme-content h3 {
+            margin-top: 0;
+        }
 
-.scheme-content a {
-  display: inline-block;
-  margin-top: 12px;
-  color: #0759a5;
-  font-weight: bold;
-}
+        .scheme-content a {
+            display: inline-block;
+            margin-top: 12px;
+            color: #0759a5;
+            font-weight: bold;
+        }
 
-.scheme-tag {
-  display: inline-block;
-  background: #fff1d6;
-  padding: 6px 12px;
-  border-radius: 20px;
-  font-size: 13px;
-}
+        .scheme-tag {
+            display: inline-block;
+            background: #fff1d6;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+        }
 
-.official-note {
-  background: #fff7e8;
-  border-left: 4px solid #d49a22;
-  padding: 15px;
-  margin: 20px 0;
-  border-radius: 8px;
-}
+        .official-note {
+            background: #fff7e8;
+            border-left: 4px solid #d49a22;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
 
-.form-card {
-  margin-top: 35px;
-}
+        .form-card {
+            margin-top: 35px;
+        }
 
-.field {
-  margin-bottom: 18px;
-}
+        .field {
+            margin-bottom: 18px;
+        }
 
-.field label {
-  display: block;
-  margin-bottom: 7px;
-  font-weight: 600;
-}
+        .field label {
+            display: block;
+            margin-bottom: 7px;
+            font-weight: 600;
+        }
 
-.field input,
-.field select,
-.field textarea {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-  box-sizing: border-box;
-}
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            box-sizing: border-box;
+        }
 
-.checkbox {
-  display: flex;
-  gap: 10px;
-  margin: 15px 0;
-  align-items: flex-start;
-}
+        .checkbox {
+            display: flex;
+            gap: 10px;
+            margin: 15px 0;
+            align-items: flex-start;
+        }
 
-.checkbox input {
-  margin-top: 5px;
-}
+        .checkbox input {
+            width: auto;
+            margin-top: 5px;
+        }
 
-.submit-button {
-  width: 100%;
-  padding: 14px;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: bold;
-}
+        .submit-button,
+        .gps-button {
+            width: 100%;
+            padding: 14px;
+            border: 0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
 
-#message {
-  margin-top: 15px;
-}
+        .gps-button {
+            background: #e6f1ff;
+            color: #0759a5;
+        }
 
-.source-links {
-  margin: 25px 0;
-  line-height: 2;
-}
-</style>
+        .submit-button:disabled,
+        .gps-button:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+        #gpsStatus {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        #mapContainer {
+            margin-top: 10px;
+        }
+
+        #message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 6px;
+            display: none;
+        }
+
+        .source-links {
+            margin: 25px 0;
+            line-height: 2;
+        }
+
+        .privacy-note {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .honeypot {
+            position: absolute;
+            left: -9999px;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+        }
+    </style>
 
 </head>
 
@@ -124,449 +165,542 @@ content="அண்ணன் சீர் மற்றும் தாய்ம�
 
 <header class="header">
 
-  <div class="brand">
-    <span class="logo">🎓</span>
+    <div class="brand">
 
-    <div>
-      <h2>நலத்திட்ட தகவல் மையம்</h2>
-      <small>Welfare Scheme Information Enquiry Centre</small>
+        <span class="logo">🎓</span>
+
+        <div>
+            <h2>நலத்திட்ட தகவல் மையம்</h2>
+            <small>Welfare Scheme Information Enquiry Centre</small>
+        </div>
+
     </div>
-  </div>
 
 </header>
 
+
 <main class="container">
 
-  <!-- HERO -->
+    <!-- HERO -->
 
-  <section class="hero">
+    <section class="hero">
 
-    <span class="tag">
-      தமிழ்நாடு நலத்திட்ட தகவல்கள்
-    </span>
+        <span class="tag">
+            தமிழ்நாடு நலத்திட்ட தகவல்கள்
+        </span>
 
-    <h1>
-      உங்கள் குடும்பத்திற்கான நலத்திட்டத் தகவல்களை அறிந்து கொள்ளுங்கள்!
-    </h1>
+        <h1>
+            உங்கள் குடும்பத்திற்கான நலத்திட்டத் தகவல்களை அறிந்து கொள்ளுங்கள்!
+        </h1>
 
-    <p>
-      திருமண உதவி, குழந்தைகள் நலம் மற்றும் குடும்ப நலத்திட்டங்கள்
-      பற்றிய தகவல்களை விசாரிக்கலாம்.
-    </p>
+        <p>
+            திருமண உதவி, குழந்தைகள் நலம் மற்றும் குடும்ப நலத்திட்டங்கள்
+            பற்றிய தகவல்களை விசாரிக்கலாம்.
+        </p>
 
-    <a href="#registrationForm" class="hero-button">
-      விசாரணையைத் தொடங்குங்கள் →
-    </a>
+        <a href="#registrationForm" class="hero-button">
+            விசாரணையைத் தொடங்குங்கள் →
+        </a>
 
-  </section>
+    </section>
 
 
-  <!-- SCHEMES -->
+    <!-- SCHEMES -->
 
-  <section>
+    <section>
 
-    <h2>சிறப்பு நலத்திட்டங்கள்</h2>
+        <h2>சிறப்பு நலத்திட்டங்கள்</h2>
 
-    <div class="scheme-grid">
+        <div class="scheme-grid">
 
-      <!-- ANNAN SEER -->
+            <!-- ANNAN SEER -->
 
-      <article class="scheme-card">
+            <article class="scheme-card">
 
-        <img
-          src="assets/annan-seer.jpg"
-          alt="அண்ணன் சீர் திட்டம் - பிரதிநிதித்துவ திருமணப் படம்"
-          loading="lazy">
+                <img
+                    src="assets/annan-seer.jpg"
+                    alt="அண்ணன் சீர் திட்டம் - பிரதிநிதித்துவ திருமணப் படம்"
+                    loading="lazy">
 
-        <div class="scheme-content">
+                <div class="scheme-content">
 
-          <span class="scheme-tag">
-            திருமண உதவித் திட்டம்
-          </span>
+                    <span class="scheme-tag">
+                        திருமண உதவித் திட்டம்
+                    </span>
 
-          <h3>💍 அண்ணன் சீர் திட்டம்</h3>
+                    <h3>💍 அண்ணன் சீர் திட்டம்</h3>
 
-          <p>
-            தகுதியுடைய மணப்பெண்களுக்கு திருமணத்தின்போது
-            8 கிராம் 22 காரட் தங்க நாணயம் மற்றும்
-            ஒரு பட்டுப்புடவை வழங்கும் திட்டம்.
-          </p>
+                    <p>
+                        தகுதியுடைய மணப்பெண்களுக்கு திருமணத்தின்போது
+                        8 கிராம் 22 காரட் தங்க நாணயம் மற்றும்
+                        ஒரு பட்டுப்புடவை வழங்கும் திட்டம்.
+                    </p>
 
-          <h4>பயன்கள்</h4>
+                    <h4>பயன்கள்</h4>
 
-          <ul>
-            <li>8 கிராம் தங்க நாணயம்</li>
-            <li>ஒரு பட்டுப்புடவை</li>
-            <li>தகுதியுடைய மணப்பெண்களுக்கு மட்டும்</li>
-          </ul>
+                    <ul>
+                        <li>8 கிராம் தங்க நாணயம்</li>
+                        <li>ஒரு பட்டுப்புடவை</li>
+                        <li>தகுதியுடைய மணப்பெண்களுக்கு மட்டும்</li>
+                    </ul>
 
-          <h4>முக்கிய தகுதி</h4>
+                    <h4>முக்கிய தகுதி</h4>
 
-          <ul>
-            <li>குடும்ப ஆண்டு வருமானம் ₹2.5 லட்சத்திற்கு மிகாமல் இருக்க வேண்டும்.</li>
-            <li>மணப்பெண்ணின் பெயர் குடும்ப அட்டையில் இருக்க வேண்டும்.</li>
-            <li>மணமகன் மற்றும் மணமகள் சட்டப்பூர்வ திருமண வயதை அடைந்திருக்க வேண்டும்.</li>
-          </ul>
+                    <ul>
+                        <li>குடும்ப ஆண்டு வருமானம் ₹2.5 லட்சத்திற்கு மிகாமல் இருக்க வேண்டும்.</li>
+                        <li>மணப்பெண்ணின் பெயர் குடும்ப அட்டையில் இருக்க வேண்டும்.</li>
+                        <li>மணமகன் மற்றும் மணமகள் சட்டப்பூர்வ திருமண வயதை அடைந்திருக்க வேண்டும்.</li>
+                    </ul>
 
-          <a
-            href="https://tirupathur.nic.in/scheme/annan-seer-scheme/"
-            target="_blank"
-            rel="noopener noreferrer">
-            அதிகாரப்பூர்வ திட்ட விவரங்களைப் பார்க்கவும் →
-          </a>
+                    <a
+                        href="https://tirupathur.nic.in/scheme/annan-seer-scheme/"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        அதிகாரப்பூர்வ திட்ட விவரங்களைப் பார்க்கவும் →
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- THAIMAMAN -->
+
+            <article class="scheme-card">
+
+                <img
+                    src="assets/thaimaaman-ring.jpg"
+                    alt="தாய்மாமன் தங்க மோதிரம் திட்டம் - பிரதிநிதித்துவ குழந்தைப் படம்"
+                    loading="lazy">
+
+                <div class="scheme-content">
+
+                    <span class="scheme-tag">
+                        குழந்தைகள் நலத்திட்டம்
+                    </span>
+
+                    <h3>👶 தாய்மாமன் தங்க மோதிரம் திட்டம்</h3>
+
+                    <p>
+                        தமிழ்நாட்டில் அரசு மருத்துவ நிறுவனங்களில்
+                        பிறக்கும் தகுதியுடைய குழந்தைகளுக்கான
+                        தங்க மோதிரத் திட்டம்.
+                    </p>
+
+                    <h4>பயன்</h4>
+
+                    <ul>
+                        <li>தகுதியுடைய குழந்தைகளுக்கான தங்க மோதிரம்</li>
+                        <li>அரசு மருத்துவ நிறுவனப் பிரசவங்களுக்கான விதிமுறைகளுக்கு உட்பட்டது</li>
+                    </ul>
+
+                    <a
+                        href="https://www.tn.gov.in/"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        தமிழ்நாடு அரசு இணையதளம் →
+                    </a>
+
+                </div>
+
+            </article>
 
         </div>
 
-      </article>
+    </section>
 
 
-      <!-- THAIMAMAN -->
+    <!-- IMPORTANT NOTICE -->
 
-      <article class="scheme-card">
+    <section class="official-note">
 
-        <img
-          src="assets/thaimaaman-ring.jpg"
-          alt="தாய்மாமன் தங்க மோதிரம் திட்டம் - பிரதிநிதித்துவ குழந்தைப் படம்"
-          loading="lazy">
+        <strong>முக்கிய அறிவிப்பு</strong>
 
-        <div class="scheme-content">
+        <p>
+            இது ஒரு தனியார் தகவல் விசாரணைச் சேவை.
+            அரசு இணையதளம் அல்ல. அரசு சார்பில் விண்ணப்பங்களை
+            ஏற்றுக்கொள்ளும் அதிகாரம் எங்களுக்கு இல்லை.
+            இந்தப் படிவத்தைச் சமர்ப்பிப்பதால் எந்த உதவியும்
+            உறுதி செய்யப்படாது.
+        </p>
 
-          <span class="scheme-tag">
-            குழந்தைகள் நலத்திட்டம்
-          </span>
+    </section>
 
-          <h3>👶 தாய்மாமன் தங்க மோதிரம் திட்டம்</h3>
 
-          <p>
-            தமிழ்நாட்டில் அரசு மருத்துவ நிறுவனங்களில்
-            பிறக்கும் தகுதியுடைய குழந்தைகளுக்கு
-            ஒரு கிராம் தங்க மோதிரம் வழங்கும் திட்டம்.
-          </p>
+    <!-- REGISTRATION FORM -->
 
-          <h4>பயன்</h4>
+    <section class="form-card" id="registrationSection">
 
-          <ul>
-            <li>ஒரு கிராம் தங்க மோதிரம்</li>
-            <li>அரசு மருத்துவமனை / அரசு மருத்துவ நிறுவனப் பிரசவங்களுக்கு உட்பட்டது</li>
-          </ul>
+        <h2>நலத்திட்ட தகவல் விசாரணைப் படிவம்</h2>
 
-          <a
-            href="https://www.tn.gov.in/"
-            target="_blank"
-            rel="noopener noreferrer">
-            தமிழ்நாடு அரசு இணையதளம் →
-          </a>
+        <form id="registrationFormElement">
 
-        </div>
+            <!-- BOT PROTECTION -->
 
-      </article>
+            <div class="honeypot" aria-hidden="true">
+                <label for="website">Website</label>
+                <input
+                    type="text"
+                    id="website"
+                    name="website"
+                    tabindex="-1"
+                    autocomplete="off">
+            </div>
 
-    </div>
 
-  </section>
+            <!-- SCHEME -->
 
+            <div class="field">
 
-  <!-- IMPORTANT NOTICE -->
+                <label for="schemeName">
+                    எந்தத் திட்டத்தைப் பற்றி விசாரிக்க விரும்புகிறீர்கள்?
+                </label>
 
-  <section class="official-note">
+                <select id="schemeName" required>
 
-    <strong>முக்கிய அறிவிப்பு</strong>
+                    <option value="">திட்டத்தைத் தேர்வு செய்யவும்</option>
 
-    <p>
-      இது ஒரு தனியார் தகவல் விசாரணைச் சேவை.
-      அரசு இணையதளம் அல்ல. அரசு சார்பில் விண்ணப்பங்களை
-      ஏற்றுக்கொள்ளும் அதிகாரம் எங்களுக்கு இல்லை.
-      இந்தப் படிவத்தைச் சமர்ப்பிப்பதால் எந்த உதவியும்
-      உறுதி செய்யப்படாது.
-    </p>
+                    <option value="Annan Seer Thittam">
+                        அண்ணன் சீர் திட்டம்
+                    </option>
 
-  </section>
+                    <option value="Thaimaaman Thanga Mothiram">
+                        தாய்மாமன் தங்க மோதிரம் திட்டம்
+                    </option>
 
+                    <option value="Other Welfare Enquiry">
+                        மற்ற நலத்திட்டங்கள்
+                    </option>
 
-  <!-- REGISTRATION FORM -->
+                </select>
 
-  <section class="form-card" id="registrationForm">
+            </div>
 
-    <h2>நலத்திட்ட தகவல் விசாரணைப் படிவம்</h2>
 
-    <form id="registrationFormElement">
+            <!-- NAME -->
 
-      <div class="field">
+            <div class="field">
 
-        <label for="schemeName">
-          எந்தத் திட்டத்தைப் பற்றி விசாரிக்க விரும்புகிறீர்கள்?
-        </label>
+                <label for="guardianName">
+                    விண்ணப்பதாரர் / பெற்றோர் / பாதுகாவலர் பெயர்
+                </label>
 
-        <select id="schemeName" required>
+                <input
+                    id="guardianName"
+                    type="text"
+                    maxlength="80"
+                    placeholder="பெயரை உள்ளிடவும்"
+                    required>
 
-          <option value="">திட்டத்தைத் தேர்வு செய்யவும்</option>
+            </div>
 
-          <option value="Annan Seer Thittam">
-            அண்ணன் சீர் திட்டம்
-          </option>
 
-          <option value="Thaimaaman Thanga Mothiram">
-            தாய்மாமன் தங்க மோதிரம் திட்டம்
-          </option>
+            <!-- PHONE -->
 
-          <option value="Other Welfare Enquiry">
-            மற்ற நலத்திட்டங்கள்
-          </option>
+            <div class="field">
 
-        </select>
+                <label for="phone">
+                    தொடர்பு மொபைல் எண்
+                </label>
 
-      </div>
+                <input
+                    id="phone"
+                    type="tel"
+                    inputmode="numeric"
+                    maxlength="10"
+                    pattern="[6-9][0-9]{9}"
+                    placeholder="10 இலக்க மொபைல் எண்"
+                    required>
 
+            </div>
 
-      <div class="field">
 
-        <label for="guardianName">
-          விண்ணப்பதாரர் / பெற்றோர் / பாதுகாவலர் பெயர்
-        </label>
+            <!-- AGE -->
 
-        <input
-          id="guardianName"
-          type="text"
-          maxlength="80"
-          placeholder="பெயரை உள்ளிடவும்">
+            <div class="field">
 
-      </div>
+                <label for="ageGroup">வயது பிரிவு</label>
 
+                <select id="ageGroup" required>
 
-      <div class="field">
+                    <option value="">தேர்வு செய்யவும்</option>
 
-        <label for="phone">
-          தொடர்பு மொபைல் எண்
-        </label>
+                    <option value="Baby (0-2 years)">பச்சிளம் குழந்தை (0–2)</option>
 
-        <input
-          id="phone"
-          type="tel"
-          inputmode="numeric"
-          maxlength="10"
-          pattern="[6-9][0-9]{9}"
-          placeholder="10 இலக்க மொபைல் எண்">
+                    <option value="Child (3-12 years)">குழந்தை (3–12)</option>
 
-      </div>
+                    <option value="Teenager (13-17 years)">இளம்பருவத்தினர் (13–17)</option>
 
+                    <option value="Adult (18-59 years)">பெரியவர்கள் (18–59)</option>
 
-      <div class="field">
+                    <option value="Senior Citizen (60+ years)">மூத்த குடிமக்கள் (60+)</option>
 
-        <label for="ageGroup">வயது பிரிவு</label>
+                </select>
 
-        <select id="ageGroup">
+            </div>
 
-          <option value="">தேர்வு செய்யவும்</option>
 
-          <option value="Baby (0-2 years)">பச்சிளம் குழந்தை (0–2)</option>
+            <!-- GENDER -->
 
-          <option value="Child (3-12 years)">குழந்தை (3–12)</option>
+            <div class="field">
 
-          <option value="Teenager (13-17 years)">இளம்பருவத்தினர் (13–17)</option>
+                <label for="gender">பாலினம்</label>
 
-          <option value="Adult (18-59 years)">பெரியவர்கள் (18–59)</option>
+                <select id="gender" required>
 
-          <option value="Senior Citizen (60+ years)">மூத்த குடிமக்கள் (60+)</option>
+                    <option value="">தேர்வு செய்யவும்</option>
+                    <option value="Male">ஆண்</option>
+                    <option value="Female">பெண்</option>
+                    <option value="Other">மற்றவை</option>
+                    <option value="Prefer not to say">குறிப்பிட விரும்பவில்லை</option>
 
-        </select>
+                </select>
 
-      </div>
+            </div>
 
 
-      <div class="field">
+            <!-- DISTRICT -->
 
-        <label for="gender">பாலினம்</label>
+            <div class="field">
 
-        <select id="gender">
+                <label for="district">மாவட்டம்</label>
 
-          <option value="">தேர்வு செய்யவும்</option>
-          <option value="Male">ஆண்</option>
-          <option value="Female">பெண்</option>
-          <option value="Other">மற்றவை</option>
-          <option value="Prefer not to say">குறிப்பிட விரும்பவில்லை</option>
+                <select id="district" required>
 
-        </select>
+                    <option value="">மாவட்டத்தைத் தேர்வு செய்யவும்</option>
+                    <option value="Cuddalore">கடலூர்</option>
+                    <option value="Chennai">சென்னை</option>
+                    <option value="Villupuram">விழுப்புரம்</option>
+                    <option value="Kallakurichi">கள்ளக்குறிச்சி</option>
+                    <option value="Salem">சேலம்</option>
+                    <option value="Trichy">திருச்சி</option>
+                    <option value="Madurai">மதுரை</option>
+                    <option value="Coimbatore">கோயம்புத்தூர்</option>
+                    <option value="Vellore">வேலூர்</option>
+                    <option value="Thiruvallur">திருவள்ளூர்</option>
+                    <option value="Other">மற்ற மாவட்டம்</option>
 
-      </div>
+                </select>
 
+            </div>
 
-      <div class="field">
 
-        <label for="district">மாவட்டம்</label>
+            <!-- ADDRESS -->
 
-        <select id="district">
+            <div class="field">
 
-          <option value="">மாவட்டத்தைத் தேர்வு செய்யவும்</option>
-          <option value="Cuddalore">கடலூர்</option>
-          <option value="Chennai">சென்னை</option>
-          <option value="Villupuram">விழுப்புரம்</option>
-          <option value="Kallakurichi">கள்ளக்குறிச்சி</option>
-          <option value="Salem">சேலம்</option>
-          <option value="Trichy">திருச்சி</option>
-          <option value="Madurai">மதுரை</option>
-          <option value="Coimbatore">கோயம்புத்தூர்</option>
-          <option value="Vellore">வேலூர்</option>
-          <option value="Thiruvallur">திருவள்ளூர்</option>
-          <option value="Other">மற்ற மாவட்டம்</option>
+                <label for="address">முகவரி</label>
 
-        </select>
+                <textarea
+                    id="address"
+                    rows="3"
+                    maxlength="500"
+                    placeholder="முகவரியை உள்ளிடவும்"></textarea>
 
-      </div>
+            </div>
 
 
-      <div class="field">
+            <!-- EDUCATION -->
 
-        <label for="address">முகவரி</label>
+            <div class="field">
 
-        <textarea
-          id="address"
-          rows="3"
-          maxlength="500"
-          placeholder="முகவரியை உள்ளிடவும்"></textarea>
+                <label for="education">கல்வி விவரம்</label>
 
-      </div>
+                <select id="education">
 
+                    <option value="">தேர்வு செய்யவும்</option>
+                    <option value="Not applicable">பொருந்தாது</option>
+                    <option value="Pre-school">முன்பள்ளி</option>
+                    <option value="Primary School">தொடக்கப்பள்ளி</option>
+                    <option value="Middle School">நடுநிலைப்பள்ளி</option>
+                    <option value="High School">உயர்நிலைப்பள்ளி</option>
+                    <option value="Higher Secondary">மேல்நிலைப்பள்ளி</option>
+                    <option value="College">கல்லூரி</option>
+                    <option value="Other">மற்றவை</option>
 
-      <div class="field">
+                </select>
 
-        <label for="education">கல்வி விவரம்</label>
+            </div>
 
-        <select id="education">
 
-          <option value="">தேர்வு செய்யவும்</option>
-          <option value="Not applicable">பொருந்தாது</option>
-          <option value="Pre-school">முன்பள்ளி</option>
-          <option value="Primary School">தொடக்கப்பள்ளி</option>
-          <option value="Middle School">நடுநிலைப்பள்ளி</option>
-          <option value="High School">உயர்நிலைப்பள்ளி</option>
-          <option value="Higher Secondary">மேல்நிலைப்பள்ளி</option>
-          <option value="College">கல்லூரி</option>
-          <option value="Other">மற்றவை</option>
+            <!-- GPS CONSENT -->
 
-        </select>
+            <div class="field">
 
-      </div>
+                <h3>இருப்பிட அனுமதி (GPS)</h3>
 
+                <p class="privacy-note">
+                    பதிவு செய்யும்போது உங்கள் இருப்பிடத்தைப் பெற
+                    உலாவி அனுமதி தேவைப்படும். இருப்பிடத் தகவல்
+                    ஏன் சேகரிக்கப்படுகிறது, எவ்வளவு காலம்
+                    பாதுகாக்கப்படும் என்பதைக் கீழே உள்ள தனியுரிமை
+                    விளக்கத்தில் படித்த பிறகு ஒப்புதல் அளிக்கவும்.
+                </p>
 
-      <!-- GPS CONSENT -->
+                <label class="checkbox">
 
-      <div class="field">
+                    <input
+                        type="checkbox"
+                        id="gpsConsent">
 
-        <label class="checkbox">
+                    <span>
+                        எனது தற்போதைய இருப்பிடத்தைப் பெற்று
+                        இந்த விசாரணைப் பதிவுடன் சேமிக்க நான்
+                        வெளிப்படையாக ஒப்புக்கொள்கிறேன்.
+                    </span>
 
-          <input type="checkbox" id="gpsConsent">
+                </label>
 
-          <span>
-            எனது இருப்பிடத்தைப் பகிர நான் விருப்பத்துடன் ஒப்புக்கொள்கிறேன்.
-            ஒப்புதல் அளித்தால் மட்டுமே GPS தகவல் சேமிக்கப்படும்.
-          </span>
+                <button
+                    type="button"
+                    id="gpsButton"
+                    class="gps-button">
 
-        </label>
+                    Check GPS Location
 
-        <p id="gpsStatus" aria-live="polite"></p>
+                </button>
 
-        <div id="mapContainer" hidden>
+                <p
+                    id="gpsStatus"
+                    role="status"
+                    aria-live="polite">
+                    GPS location not checked.
+                </p>
 
-          <a
-            id="mapLink"
-            target="_blank"
-            rel="noopener noreferrer">
-            Google Maps-ல் பார்க்கவும்
-          </a>
+                <div id="mapContainer" hidden>
 
-        </div>
+                    <a
+                        id="mapLink"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        Google Maps-ல் பார்க்கவும்
+                    </a>
 
-      </div>
+                </div>
 
+            </div>
 
-      <!-- REQUIRED CONSENT -->
 
-      <div class="field">
+            <!-- DATA CONSENT -->
 
-        <label class="checkbox">
+            <div class="field">
 
-          <input type="checkbox" id="dataConsent" required>
+                <label class="checkbox">
 
-          <span>
-            எனது தகவல்கள் இந்தத் தனியார் விசாரணைச் சேவையின்
-            நோக்கத்திற்காகப் பயன்படுத்தப்படுவதைப் புரிந்துகொண்டு
-            ஒப்புக்கொள்கிறேன்.
-          </span>
+                    <input
+                        type="checkbox"
+                        id="dataConsent"
+                        required>
 
-        </label>
+                    <span>
+                        எனது தகவல்கள் இந்தத் தனியார் விசாரணைச்
+                        சேவையின் குறிப்பிட்ட நோக்கத்திற்காக
+                        பயன்படுத்தப்படுவதைப் புரிந்துகொண்டு
+                        ஒப்புக்கொள்கிறேன்.
+                    </span>
 
+                </label>
 
-        <label class="checkbox">
 
-          <input type="checkbox" id="guardianConsent" required>
+                <label class="checkbox">
 
-          <span>
-            நான் வயது வந்த விண்ணப்பதாரர் அல்லது சிறார்
-            விண்ணப்பதாரரின் பெற்றோர் / சட்டப்பூர்வ பாதுகாவலர்
-            என்பதை உறுதிப்படுத்துகிறேன்.
-          </span>
+                    <input
+                        type="checkbox"
+                        id="guardianConsent"
+                        required>
 
-        </label>
+                    <span>
+                        நான் வயது வந்த விண்ணப்பதாரர் அல்லது
+                        சிறார் விண்ணப்பதாரரின் பெற்றோர் /
+                        சட்டப்பூர்வ பாதுகாவலர் என்பதை உறுதிப்படுத்துகிறேன்.
+                    </span>
 
-      </div>
+                </label>
 
+            </div>
 
-      <button
-        type="submit"
-        id="submitButton"
-        class="submit-button">
 
-        விசாரணையைச் சமர்ப்பிக்கவும்
+            <!-- PRIVACY NOTICE -->
 
-      </button>
+            <p class="privacy-note">
+                உங்கள் பெயர், தொடர்பு எண், மாவட்டம் மற்றும்
+                ஒப்புதல் அளித்தால் இருப்பிடத் தகவல் உள்ளிட்டவை
+                பதிவு நோக்கத்திற்காக சேகரிக்கப்படுகின்றன.
+                உங்கள் தகவல்களை யாருடன் பகிர்கிறீர்கள்,
+                எவ்வளவு காலம் சேமிக்கிறீர்கள் மற்றும்
+                நீக்கக் கோருவது எப்படி என்பதைத் தெளிவாக
+                வெளியிடும் தனியுரிமைக் கொள்கையை வழங்கவும்.
+            </p>
 
-      <div id="message" role="status" aria-live="polite"></div>
 
-    </form>
+            <!-- SUBMIT -->
 
-  </section>
+            <button
+                type="submit"
+                id="submitButton"
+                class="submit-button">
 
+                விசாரணையைச் சமர்ப்பிக்கவும்
 
-  <!-- OFFICIAL LINKS -->
+            </button>
 
-  <section class="source-links">
+            <div
+                id="message"
+                role="status"
+                aria-live="polite">
+            </div>
 
-    <h2>அதிகாரப்பூர்வ தகவல் இணையதளங்கள்</h2>
+        </form>
 
-    <p>
-      <a href="https://tirupathur.nic.in/scheme/annan-seer-scheme/"
-         target="_blank" rel="noopener noreferrer">
-        அண்ணன் சீர் திட்டம் – மாவட்ட நிர்வாகத் தகவல்
-      </a>
-    </p>
+    </section>
 
-    <p>
-      <a href="https://www.tnesevai.tn.gov.in/"
-         target="_blank" rel="noopener noreferrer">
-        தமிழ்நாடு அரசு e-Sevai
-      </a>
-    </p>
 
-    <p>
-      <a href="https://www.tn.gov.in/"
-         target="_blank" rel="noopener noreferrer">
-        தமிழ்நாடு அரசு இணையதளம்
-      </a>
-    </p>
+    <!-- OFFICIAL LINKS -->
 
-  </section>
+    <section class="source-links">
+
+        <h2>அதிகாரப்பூர்வ தகவல் இணையதளங்கள்</h2>
+
+        <p>
+            <a
+                href="https://tirupathur.nic.in/scheme/annan-seer-scheme/"
+                target="_blank"
+                rel="noopener noreferrer">
+                அண்ணன் சீர் திட்டம் – மாவட்ட நிர்வாகத் தகவல்
+            </a>
+        </p>
+
+        <p>
+            <a
+                href="https://www.tnesevai.tn.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer">
+                தமிழ்நாடு அரசு e-Sevai
+            </a>
+        </p>
+
+        <p>
+            <a
+                href="https://www.tn.gov.in/"
+                target="_blank"
+                rel="noopener noreferrer">
+                தமிழ்நாடு அரசு இணையதளம்
+            </a>
+        </p>
+
+    </section>
 
 </main>
 
 
 <footer>
 
-  <p>தனியார் நலத்திட்ட தகவல் விசாரணை மையம்</p>
+    <p>தனியார் நலத்திட்ட தகவல் விசாரணை மையம்</p>
 
-  <p>
-    இது அரசு இணையதளம் அல்ல.
-    அரசு சார்பில் விண்ணப்பங்களைச் செயல்படுத்துவதில்லை.
-  </p>
+    <p>
+        இது அரசு இணையதளம் அல்ல.
+        அரசு சார்பில் விண்ணப்பங்களைச் செயல்படுத்துவதில்லை.
+    </p>
 
 </footer>
 
